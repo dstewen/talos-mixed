@@ -140,8 +140,10 @@ spec:
         type: emptyDir
       media:
         enabled: true
-        type: nfs
-        server: ${NAS_IP}
-        path: /volume2/piNFS01/flux-cluster/media_new
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP}
+            path: /volume2/piNFS01/flux-cluster/media_new
         globalMounts:
           - path: /media

@@ -77,36 +77,46 @@ spec:
         enabled: false
     persistence:
       cache:
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: "/volume2/piNFS01/flux-cluster/tdarr/cache"
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: "/volume2/piNFS01/flux-cluster/tdarr/cache"
         globalMounts:
           - path: /cache
 
       movies:
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: /volume2/piNFS01/flux-cluster/media_new/media/Movies
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: /volume2/piNFS01/flux-cluster/media_new/media/Movies
         globalMounts:
           - path: /mnt/movies
 
       output:
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: /volume2/piNFS01/flux-cluster/tdarr/output
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: /volume2/piNFS01/flux-cluster/tdarr/output
         globalMounts:
           - path: /output
 
       tv:
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: "/volume2/piNFS01/flux-cluster/media_new/media/Recorded TV Shows"
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: "/volume2/piNFS01/flux-cluster/media_new/media/Recorded TV Shows"
         globalMounts:
           - path: /mnt/recorded-tv
 
       other-videos:
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: "/volume2/piNFS01/flux-cluster/media_new/media/Other Videos"
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: "/volume2/piNFS01/flux-cluster/media_new/media/Other Videos"
         globalMounts:
           - path: /mnt/other-videos

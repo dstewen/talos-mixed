@@ -473,9 +473,11 @@ spec:
           - path: *homepath
 
       data:
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/flux-cluster/miso
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/flux-cluster/miso
         globalMounts:
           - path: /data
 

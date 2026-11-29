@@ -94,8 +94,10 @@ spec:
         existingClaim: *app
       media:
         enabled: true
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/flux-cluster/plex/media
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/flux-cluster/plex/media
         globalMounts:
           - path: /media

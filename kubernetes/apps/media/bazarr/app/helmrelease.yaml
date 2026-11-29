@@ -105,9 +105,11 @@ spec:
         existingClaim: bazarr
 
       media:
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/flux-cluster/media_new
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/flux-cluster/media_new
         globalMounts:
           - path: /media
 

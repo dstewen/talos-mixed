@@ -114,9 +114,11 @@ spec:
         existingClaim: *app
       downloads:
         enabled: true
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: ${SECRET_NFS_DATA:=temp}
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: ${SECRET_NFS_DATA:=temp}
         globalMounts:
           - path: /downloads
             subPath: usenet

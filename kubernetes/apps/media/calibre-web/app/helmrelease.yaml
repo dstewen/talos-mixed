@@ -85,9 +85,11 @@ spec:
               - path: /config
 
       media:
-        type: nfs
-        server: gladius.bjw-s.casa
-        path: /tank/Media
+        type: custom
+        volumeSpec:
+          nfs:
+            server: gladius.bjw-s.casa
+            path: /tank/Media
         advancedMounts:
           main:
             main:

@@ -148,9 +148,11 @@ spec:
       transcode:
         type: emptyDir
       media:
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: /volume2/piNFS01/flux-cluster/media_new/media
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: /volume2/piNFS01/flux-cluster/media_new/media
         globalMounts:
           - path: /media
             readOnly: false
