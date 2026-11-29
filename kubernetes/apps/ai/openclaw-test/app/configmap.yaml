@@ -1695,6 +1695,7 @@ data:
           "memory-wiki",
           "ollama",
           "searxng",
+          "skill-workshop",
           "slack",
           "telegram",
           "workboard"
