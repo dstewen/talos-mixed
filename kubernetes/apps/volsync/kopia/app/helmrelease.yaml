@@ -97,9 +97,11 @@ spec:
             subPath: repository.config
             readOnly: true
       repository:
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/volsync-kopia-backups
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/volsync-kopia-backups
         globalMounts:
           - path: /repository
       tmpfs:

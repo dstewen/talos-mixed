@@ -150,8 +150,10 @@ spec:
           - readOnly: true
       media:
         enabled: true
-        type: nfs
-        server: ${NAS_IP}
-        path: /volume2/piNFS01/flux-cluster/media_new/torrents
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP}
+            path: /volume2/piNFS01/flux-cluster/media_new/torrents
         globalMounts:
           - path: /torrents

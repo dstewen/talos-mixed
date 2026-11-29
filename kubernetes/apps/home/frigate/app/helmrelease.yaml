@@ -122,8 +122,10 @@ spec:
         hostPath: /dev/apex_0
         hostPathType: CharDevice
       media:
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/flux-cluster/media/frigate
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/flux-cluster/media/frigate
         globalMounts:
           - path: /media/frigate

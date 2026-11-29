@@ -108,14 +108,18 @@ spec:
           - path: /etc/garage.toml
             subPath: configuration.toml
       data:
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/flux-cluster/garage/data
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/flux-cluster/garage/data
         globalMounts:
           - path: /data
       meta:
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/flux-cluster/garage/meta
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/flux-cluster/garage/meta
         globalMounts:
           - path: /meta

@@ -87,8 +87,10 @@ spec:
 
     persistence:
       nas:
-        type: nfs
-        server: 192.168.10.15
-        path: /volume2/piNFS01/flux-cluster/media/paperless/consume
+        type: custom
+        volumeSpec:
+          nfs:
+            server: 192.168.10.15
+            path: /volume2/piNFS01/flux-cluster/media/paperless/consume
         globalMounts:
           - path: /scans

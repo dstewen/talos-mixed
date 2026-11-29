@@ -102,9 +102,11 @@ spec:
           - path: /var/lib/pgadmin
 
       nfs:
-        type: nfs
-        server: ${NAS_IP:=temp}
-        path: /volume2/piNFS01/flux-cluster/postgres/pgadmin_backups
+        type: custom
+        volumeSpec:
+          nfs:
+            server: ${NAS_IP:=temp}
+            path: /volume2/piNFS01/flux-cluster/postgres/pgadmin_backups
         globalMounts:
           - path: /mnt/nfs
             readOnly: false
