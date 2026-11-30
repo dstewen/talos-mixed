@@ -18,14 +18,13 @@ spec:
     remediation:
       retries: 3
   values:
-    image:
-      repository: ghcr.io/turnstonelabs/turnstone
-      tag: "1.9.4"
-      pullPolicy: IfNotPresent
     controllers:
       server:
         containers:
           app:
+            image:
+              repository: ghcr.io/turnstonelabs/turnstone
+              tag: "1.9.4"
             args: ["turnstone-server", "--port", "8080"]
             env:
               TURNSTONE_DB_BACKEND: postgresql
@@ -47,6 +46,9 @@ spec:
       console:
         containers:
           app:
+            image:
+              repository: ghcr.io/turnstonelabs/turnstone
+              tag: "1.9.4"
             args: ["turnstone-console", "--port", "8090"]
     service:
       server:
