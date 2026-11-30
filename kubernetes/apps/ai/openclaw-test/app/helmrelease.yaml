@@ -319,11 +319,11 @@ spec:
           - filters:
               - type: RequestHeaderModifier
                 requestHeaderModifier:
-                  set:
-                    - name: X-Forwarded-Proto
-                      value: "https"
-                    - name: X-Forwarded-Host
-                      value: "miso-test.davidstewen.com"
+                  #                  set:
+                  #                    - name: X-Forwarded-Proto
+                  #                      value: "https"
+                  #                    - name: X-Forwarded-Host
+                  #                      value: "miso-test.davidstewen.com"
                   remove:
                     - X-Forwarded-For
                     - X-Real-IP
