@@ -16,3 +16,22 @@ spec:
         - name: turnstone-server
           namespace: ai
           port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: turnstone-console
+  namespace: ai
+spec:
+  hostnames: ["turnstone.davidstewen.com"]
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /console
+      backendRefs:
+        - name: turnstone-console
+          port: 8090
