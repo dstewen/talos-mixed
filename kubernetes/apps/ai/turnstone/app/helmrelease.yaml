@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -21,11 +21,12 @@ spec:
     image:
       repository: ghcr.io/turnstonelabs/turnstone
       tag: "1.9.4"
+      pullPolicy: IfNotPresent
     controllers:
       server:
-        args: ["turnstone-server", "--port", "8080"]
         containers:
           app:
+            args: ["turnstone-server", "--port", "8080"]
             env:
               TURNSTONE_DB_BACKEND: postgresql
               TURNSTONE_DB_URL:
@@ -43,18 +44,21 @@ spec:
                   secretKeyRef:
                     name: turnstone
                     key: TURNSTONE_JWT_SECRET
-        service:
-          main:
-            ports:
-              http:
-                port: 8080
       console:
-        args: ["turnstone-console", "--port", "8090"]
-        service:
-          main:
-            ports:
-              http:
-                port: 8090
+        containers:
+          app:
+            args: ["turnstone-console", "--port", "8090"]
+    service:
+      server:
+        controller: server
+        ports:
+          http:
+            port: 8080
+      console:
+        controller: console
+        ports:
+          http:
+            port: 8090
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -69,14 +73,3 @@ spec:
                     operator: In
                     values:
                       - amd64
-    service:
-      server:
-        main:
-          ports:
-            http:
-              port: 8080
-      console:
-        main:
-          ports:
-            http:
-              port: 8090
