@@ -98,8 +98,6 @@ spec:
           default:
             password: ""
             permissions: "~* &* +@all"
-      dataStorage:
-        enabled: true # sessions are ephemeral
 
     webhook:
       enabled: true
