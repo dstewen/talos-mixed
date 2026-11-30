@@ -50,6 +50,12 @@ spec:
               repository: ghcr.io/turnstonelabs/turnstone
               tag: "1.9.4"
             args: ["turnstone-console", "--port", "8090"]
+            env:
+              TURNSTONE_JWT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: turnstone-secret
+                    key: TURNSTONE_JWT_SECRET
     service:
       server:
         controller: server
