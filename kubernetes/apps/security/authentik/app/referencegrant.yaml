@@ -1,0 +1,34 @@
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-envoy-authentik-outpost
+spec:
+  from:
+    - &policy
+      group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: ai
+    - <<: *policy
+      namespace: default
+    - <<: *policy
+      namespace: finance
+    - <<: *policy
+      namespace: gameserver
+    - <<: *policy
+      namespace: home
+    - <<: *policy
+      namespace: media
+    - <<: *policy
+      namespace: monitoring
+    - <<: *policy
+      namespace: networking
+    - <<: *policy
+      namespace: renovate
+    - <<: *policy
+      namespace: selfhosted
+    - <<: *policy
+      namespace: storage
+  to:
+    - group: ""
+      kind: Service
+      name: ak-outpost-authentik-embedded-outpost
