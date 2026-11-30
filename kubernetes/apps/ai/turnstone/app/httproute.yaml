@@ -13,6 +13,6 @@ spec:
       namespace: network
   rules:
     - backendRefs:
-        - name: turnstone
+        - name: turnstone-server
           namespace: ai
-          port: 8090
+          port: 8080

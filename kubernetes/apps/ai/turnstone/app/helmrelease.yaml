@@ -9,7 +9,7 @@ spec:
   interval: 1h
   chartRef:
     kind: OCIRepository
-    name: turnstone
+    name: app-template
   install:
     remediation:
       retries: -1
@@ -18,22 +18,48 @@ spec:
     remediation:
       retries: 3
   values:
-    replicaCount: 1
     image:
       repository: ghcr.io/turnstonelabs/turnstone
-      tag: 1.9.4
-    # Local Ollama configuration
-    llm:
-      provider: ollama
-      baseUrl: http://192.168.10.87:11434
-      model: llama3.2:3b # Defaulting to llama3.2:3b, can be customized
-    # Secret injection via ExternalSecret
-    env:
-      TURNSTONE_API_KEY:
-        secretKeyRef:
-          name: turnstone-secret
-          key: api-key
-    podTemplate:
+      tag: "1.9.4"
+    controllers:
+      server:
+        args: ["turnstone-server", "--port", "8080"]
+        containers:
+          app:
+            env:
+              TURNSTONE_DB_BACKEND: postgresql
+              TURNSTONE_DB_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: turnstone
+                    key: TURNSTONE_DB_URL
+              TURNSTONE_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: turnstone
+                    key: TURNSTONE_API_KEY
+              TURNSTONE_JWT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: turnstone
+                    key: TURNSTONE_JWT_SECRET
+        service:
+          main:
+            ports:
+              http:
+                port: 8080
+      console:
+        args: ["turnstone-console", "--port", "8090"]
+        service:
+          main:
+            ports:
+              http:
+                port: 8090
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -43,3 +69,14 @@ spec:
                     operator: In
                     values:
                       - amd64
+    service:
+      server:
+        main:
+          ports:
+            http:
+              port: 8080
+      console:
+        main:
+          ports:
+            http:
+              port: 8090

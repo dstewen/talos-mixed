@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "toolhive-mcp-talos": {
+      "url": "https://mcp.davidstewen.com",
+      "type": "http"
+    }
+  }
+}
