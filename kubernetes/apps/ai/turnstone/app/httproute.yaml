@@ -23,15 +23,11 @@ metadata:
   name: turnstone-console
   namespace: ai
 spec:
-  hostnames: ["turnstone.davidstewen.com"]
+  hostnames: ["turnstone-console.davidstewen.com"]
   parentRefs:
     - name: envoy-internal
       namespace: network
   rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /console
-      backendRefs:
+    - backendRefs:
         - name: turnstone-console
           port: 8090
