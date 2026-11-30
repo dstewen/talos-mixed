@@ -33,7 +33,7 @@ metadata:
 spec:
   modelRef: ornith-35b
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:78622d2032a3dec86e5c186a2e0440cb34575e4f590c1b9ab8f780402c994576
+  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:fc5f5ac930ef569a8fd73c93e46c0013d6b9052010ac1d098464cd0a6fa47a22
   contextSize: 262144
   parallelSlots: 2
   batchSize: 1024
