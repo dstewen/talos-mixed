@@ -14,6 +14,7 @@ spec:
     - name: external-secrets-stores
       namespace: external-secrets
   components:
+    - ../../../../components/authentik
     - ../../../../components/volsync
   #  decryption:
   #    provider: sops
@@ -32,6 +33,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      HTTP_ROUTE_TARGET: openclaw-test
       #      APP_UID: "1000"
       #      APP_GID: "1000"
       VOLSYNC_CAPACITY: 20Gi
