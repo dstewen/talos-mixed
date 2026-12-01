@@ -553,14 +553,6 @@ data:
                 "maxTokens": 65536
               },
               {
-                "id": "gemini-3.7-flash",
-                "name": "Gemini 3.7 Flash",
-                "reasoning": false,
-                "input": ["text", "image"],
-                "contextWindow": 1048576,
-                "maxTokens": 65536
-              },
-              {
                 "id": "gemini-3.8-flash",
                 "name": "Gemini 3.8 Flash",
                 "reasoning": false,

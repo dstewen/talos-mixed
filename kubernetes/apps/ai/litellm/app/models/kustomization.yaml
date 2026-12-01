@@ -12,7 +12,6 @@ resources:
   - google-ai-gemini-3.1-flash-lite.yaml
   - google-ai-gemini-3.5-flash-lite.yaml
   - google-ai-gemini-3.6-flash.yaml
-  - google-ai-gemini-3.7-flash.yaml
   - google-ai-gemini-3.8-flash.yaml
   - google-ai-gemini-embedding-exp-03-2025.yaml
   - google-ai-gemini-embedding-exp-12-2024.yaml
