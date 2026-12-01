@@ -34,7 +34,7 @@ metadata:
 spec:
   modelRef: qwen3.6-35b-a3b
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:fc5f5ac930ef569a8fd73c93e46c0013d6b9052010ac1d098464cd0a6fa47a22
+  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:3b1d2cfd48a4f9fe49ee6dd75d8a6a617e541a2a412434096d1eb595e4f7870f
   resources:
     cpu: "2"
     memory: "25Gi"
