@@ -76,6 +76,11 @@ spec:
                   secretKeyRef:
                     name: turnstone-secret
                     key: TURNSTONE_API_KEY
+              TURNSTONE_JWT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: turnstone-secret
+                    key: TURNSTONE_JWT_SECRET
     service:
       server:
         controller: server
