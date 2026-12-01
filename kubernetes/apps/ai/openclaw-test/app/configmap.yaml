@@ -495,6 +495,150 @@ data:
                 "contextWindow": 272000,
                 "maxTokens": 128000,
                 "compat": { "supportsUsageInStreaming": true }
+              },
+              {
+                "id": "gemini-2.5-flash",
+                "name": "Gemini 2.5 Flash",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "gemini-2.5-flash-lite",
+                "name": "Gemini 2.5 Flash Lite",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "gemini-2.5-flash-tts",
+                "name": "Gemini 2.5 Flash TTS",
+                "reasoning": false,
+                "input": ["text"],
+                "contextWindow": 1048576,
+                "maxTokens": 4096
+              },
+              {
+                "id": "gemini-3-flash-preview",
+                "name": "Gemini 3 Flash Preview",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "gemini-3.1-flash-lite",
+                "name": "Gemini 3.1 Flash Lite",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "gemini-3.5-flash-lite",
+                "name": "Gemini 3.5 Flash Lite",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "gemini-3.6-flash",
+                "name": "Gemini 3.6 Flash",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "gemini-3.7-flash",
+                "name": "Gemini 3.7 Flash",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 1048576,
+                "maxTokens": 65536
+              },
+              {
+                "id": "google-ai-gemini-embedding-exp-03-2025",
+                "name": "Gemini Embedding Exp 03-2025",
+                "reasoning": false,
+                "input": ["text"],
+                "contextWindow": 2048,
+                "maxTokens": 2048
+              },
+              {
+                "id": "google-ai-gemini-embedding-exp-12-2024",
+                "name": "Gemini Embedding Exp 12-2024",
+                "reasoning": false,
+                "input": ["text"],
+                "contextWindow": 2048,
+                "maxTokens": 2048
+              },
+              {
+                "id": "groq/llama-3.1-8b-instant",
+                "name": "Llama 3.1 8B (Groq)",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 131072,
+                "maxTokens": 8192
+              },
+              {
+                "id": "groq/llama-3.3-70b-versatile",
+                "name": "Llama 3.3 70B (Groq)",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 131072,
+                "maxTokens": 16384
+              },
+              {
+                "id": "groq/openai/gpt-oss-120b",
+                "name": "GPT OSS 120B (Groq)",
+                "reasoning": false,
+                "input": ["text"],
+                "contextWindow": 131072,
+                "maxTokens": 16384
+              },
+              {
+                "id": "groq/openai/gpt-oss-20b",
+                "name": "GPT OSS 20B (Groq)",
+                "reasoning": false,
+                "input": ["text"],
+                "contextWindow": 131072,
+                "maxTokens": 8192
+              },
+              {
+                "id": "groq/qwen/qwen3.8-27b",
+                "name": "Qwen 3.8 27B (Groq)",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "contextWindow": 131072,
+                "maxTokens": 16384
+              },
+              {
+                "id": "groq/whisper-large-v3",
+                "name": "Whisper Large v3 (Groq)",
+                "reasoning": false,
+                "input": ["audio"],
+                "contextWindow": 262144,
+                "maxTokens": 4096
+              },
+              {
+                "id": "groq/whisper-large-v3-turbo",
+                "name": "Whisper Large v3 Turbo (Groq)",
+                "reasoning": false,
+                "input": ["audio"],
+                "contextWindow": 262144,
+                "maxTokens": 4096
               }
             ]
           },
