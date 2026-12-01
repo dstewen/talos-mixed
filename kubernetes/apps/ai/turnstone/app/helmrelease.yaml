@@ -92,6 +92,13 @@ spec:
         ports:
           http:
             port: 8090
+      nodes:
+        controller: nodes
+        clusterIP: "None"
+        type: ClusterIP
+        ports:
+          http:
+            port: 8080
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
