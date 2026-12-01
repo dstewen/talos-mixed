@@ -51,6 +51,12 @@ spec:
               tag: "1.9.4"
             args: ["turnstone-console", "--port", "8090"]
             env:
+              TURNSTONE_DB_BACKEND: postgresql
+              TURNSTONE_DB_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: turnstone-secret
+                    key: TURNSTONE_DB_URL
               TURNSTONE_JWT_SECRET:
                 valueFrom:
                   secretKeyRef:
