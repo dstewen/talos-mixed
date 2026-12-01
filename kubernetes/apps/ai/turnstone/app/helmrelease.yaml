@@ -51,6 +51,8 @@ spec:
               tag: "1.9.4"
             args: ["turnstone-console", "--port", "8090"]
             env:
+              TURNSTONE_CONSOLE_URL:
+                value: "http://turnstone-console.{{ .Release.Namespace }}.svc:8090"
               TURNSTONE_DB_BACKEND: postgresql
               TURNSTONE_DB_URL:
                 valueFrom:
@@ -71,18 +73,28 @@ spec:
               tag: "1.9.4"
             args: ["turnstone-server"]
             env:
-              TURNSTONE_DB_BACKEND: postgresql
-              TURNSTONE_DB_URL:
+              # Pods advertise their IP instead of hostname so the console can reach them.
+              # Hostname is not resolvable in-cluster; the pod IP is unique and routable.
+              # See: https://github.com/turnstonelabs/turnstone/blob/main/deploy/helm/turnstone/templates/deployment-server.yaml
+              - name: POD_IP
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.podIP
+              - name: TURNSTONE_ADVERTISE_URL
+                value: "http://$(POD_IP):8080"
+              - name: TURNSTONE_DB_BACKEND
+                value: postgresql
+              - name: TURNSTONE_DB_URL
                 valueFrom:
                   secretKeyRef:
                     name: turnstone-secret
                     key: TURNSTONE_DB_URL
-              TURNSTONE_API_KEY:
+              - name: TURNSTONE_API_KEY
                 valueFrom:
                   secretKeyRef:
                     name: turnstone-secret
                     key: TURNSTONE_API_KEY
-              TURNSTONE_JWT_SECRET:
+              - name: TURNSTONE_JWT_SECRET
                 valueFrom:
                   secretKeyRef:
                     name: turnstone-secret
