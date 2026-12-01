@@ -14,6 +14,6 @@ spec:
     apiKeyRef:
       name: litellm-secret
       key: GROQ_API_KEY
-
+    rpm: 15 # Groq free tier limits tp 20 rpm. Keep it lower
   # Explicitly link this model to your main proxy
   proxyRef: litellm

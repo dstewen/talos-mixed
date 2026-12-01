@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: groq-meta-llama-llama-prompt-guard-2-86m
+spec:
+  # This is the name your client apps (Agents/OpenClaw) will use in their API calls
+  modelName: groq-meta-llama-llama-prompt-guard-2-86m
+
+  params:
+    model: groq/meta-llama/llama-prompt-guard-2-86m
+    # We reference the secret key via environment variable mapping in the proxy
+    apiKeyRef:
+      name: litellm-secret
+      key: GROQ_API_KEY
+    rpm: 25 # Groq free tier limits tp 30 rpm. Keep it lower
+    tpm: 900 # Groq free tier limits to 1000 tpm. Keep it lower
+  # Explicitly link this model to your main proxy
+  proxyRef: litellm

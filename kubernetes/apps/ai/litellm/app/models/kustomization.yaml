@@ -5,21 +5,24 @@ resources:
   - embed.yaml
   - gemma4-26b-a4b-nvfp4-no-thinking.yaml
   - gemma4-26b-a4b-nvfp4.yaml
-  #  - google-ai-gemini-2.5-flash-lite.yaml
-  #  - google-ai-gemini-2.5-flash.yaml
-  #  - google-ai-gemini-3-flash-preview.yaml
-  #  - google-ai-gemini-3.1-flash-lite.yaml
-  #  - google-ai-gemini-3.5-flash-lite.yaml
-  #  - google-ai-gemini-3.6-flash.yaml
-  #  - google-ai-gemini-3.7-flash.yaml
-  #  - google-ai-gemini-3.8-flash.yaml
-  #  - google-ai-gemma-4-26b-a4b-it.yaml
-  #  - google-ai-gemma-4-31b.yaml
-  #  - groq-ai-openai-gpt-oss-20b.yaml
-  #  - groq-ai-openai-gpt-oss-120b.yaml
-  #  - groq-ai-qwen-qwen3.8-27b.yaml
-  #  - groq-ai-whisper-large-v3.yaml
-  #  - groq-ai-whisper-large-v3-turbo.yaml
+  - google-ai-gemini-2.5-flash-lite.yaml
+  - google-ai-gemini-2.5-flash.yaml
+  - google-ai-gemini-2.5-flash-tts.yaml
+  - google-ai-gemini-3-flash-preview.yaml
+  - google-ai-gemini-3.1-flash-lite.yaml
+  - google-ai-gemini-3.5-flash-lite.yaml
+  - google-ai-gemini-3.6-flash.yaml
+  - google-ai-gemini-3.7-flash.yaml
+  - google-ai-gemini-3.8-flash.yaml
+  - google-ai-gemini-embedding-exp-03-2025.yaml
+  - google-ai-gemini-embedding-exp-12-2024.yaml
+  - google-ai-gemma-4-26b-a4b-it.yaml
+  - google-ai-gemma-4-31b.yaml
+  - groq-ai-openai-gpt-oss-20b.yaml
+  - groq-ai-openai-gpt-oss-120b.yaml
+  - groq-ai-qwen-qwen3.8-27b.yaml
+  - groq-ai-whisper-large-v3.yaml
+  - groq-ai-whisper-large-v3-turbo.yaml
   #  - minimax-m2-7-anthropic.yaml
   #  - minimax-m2-7.yaml
   #  - minimax-m3-anthropic.yaml
