@@ -27,18 +27,25 @@ spec:
               tag: "1.9.4"
             args: ["turnstone-server", "--port", "8080"]
             env:
-              TURNSTONE_DB_BACKEND: postgresql
-              TURNSTONE_DB_URL:
+              - name: POD_IP
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.podIP
+              - name: TURNSTONE_ADVERTISE_URL
+                value: "http://$(POD_IP):8080"
+              - name: TURNSTONE_DB_BACKEND
+                value: postgresql
+              - name: TURNSTONE_DB_URL
                 valueFrom:
                   secretKeyRef:
                     name: turnstone-secret
                     key: TURNSTONE_DB_URL
-              TURNSTONE_API_KEY:
+              - name: TURNSTONE_API_KEY
                 valueFrom:
                   secretKeyRef:
                     name: turnstone-secret
                     key: TURNSTONE_API_KEY
-              TURNSTONE_JWT_SECRET:
+              - name: TURNSTONE_JWT_SECRET
                 valueFrom:
                   secretKeyRef:
                     name: turnstone-secret
