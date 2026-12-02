@@ -32,7 +32,7 @@ metadata:
 spec:
   modelRef: gpt-oss-20b
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:3b1d2cfd48a4f9fe49ee6dd75d8a6a617e541a2a412434096d1eb595e4f7870f
+  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:9fd5fa95a6672b7f24a20591828385a8bfc4bf360456ca0bb69ea2ea063d65ba
   contextSize: 131072
   parallelSlots: 2
   flashAttention: true
