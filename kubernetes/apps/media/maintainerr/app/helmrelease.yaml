@@ -50,8 +50,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/jorenn92/maintainerr
-              tag: 2.19.0
+              repository: ghcr.io/maintainerr/maintainerr
+              tag: 2.27.0
             env:
               TZ: ${TIMEZONE}
             envFrom:
