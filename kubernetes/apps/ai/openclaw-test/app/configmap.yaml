@@ -34,7 +34,8 @@ data:
           "primary": "litellm/gemma4-26b-a4b-nvfp4-no-thinking",
           "fallbacks": [
             "litellm/qwen3.5-4b-utility",
-            "ollama-rig/gemma4:26b-a4b-it-qat"
+            "ollama-rig/gemma4:26b-a4b-it-qat",
+            "litellm/gemini-3.8-flash"
           ]
         },
           "systemAgent": { "agentId": "main" },
