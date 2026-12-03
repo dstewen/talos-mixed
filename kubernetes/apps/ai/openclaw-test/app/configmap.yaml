@@ -346,6 +346,18 @@ data:
                 }
               },
               {
+                "id": "gemma4-26b-a4b-nvfp4-no-thinking",
+                "name": "Gemma 4 26B A4B NVFP4 - No Thinking (litellm)",
+                "reasoning": false,
+                "input": ["text", "image"],
+                "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+                "contextWindow": 262144,
+                "maxTokens": 4096,
+                "params": {
+                  "num_ctx": 262144
+                }
+              },
+              {
                 "id": "qwen3.5-4b-utility",
                 "name": "Qwen 3.5 4B Q8_0 (litellm)",
                 "reasoning": true,
