@@ -40,10 +40,17 @@ spec:
     - intel
     - --load-format
     - fastsafetensors
+  env:
+    - name: HF_HOME
+      value: /root/.cache/huggingface
   extraVolumes:
     - name: local-cache
       persistentVolumeClaim:
         claimName: nuc2-model-cache
+  vllmConfig:
+    hfTokenSecretRef:
+      name: huggingface
+      key: HF_TOKEN
   extraVolumeMounts:
     - name: local-cache
       mountPath: /root/.cache/flashinfer
@@ -65,8 +72,6 @@ spec:
   resources:
     cpu: "2000m"
     memory: "8Gi"
-  modelCache:
-    claimName: nuc2-model-cache
   endpoint:
     port: 8000
     type: ClusterIP
