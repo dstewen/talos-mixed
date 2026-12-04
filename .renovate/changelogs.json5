@@ -41,5 +41,30 @@
       matchPackageNames: ["/ghcr\\.io\\/grafana-community\\/helm-charts\\/loki/"],
       changelogUrl: "https://github.com/grafana-community/helm-charts/releases/tag/loki-{{toVersion}}",
     },
+    {
+      description: "Changelog URL for ClickHouse",
+      matchPackageNames: ["/clickhouse-server/"],
+      changelogUrl: "https://github.com/ClickHouse/ClickHouse/blob/master/CHANGELOG.md",
+    },
+    {
+      description: "Changelog URL for Atuin",
+      matchPackageNames: ["/atuinsh/atuin/"],
+      changelogUrl: "https://github.com/atuinsh/atuin/blob/main/CHANGELOG.md",
+    },
+    {
+      description: "Changelog URL for ha-mcp",
+      matchPackageNames: ["/homeassistant-ai/ha-mcp/"],
+      changelogUrl: "https://github.com/homeassistant-ai/ha-mcp/blob/master/CHANGELOG.md",
+    },
+    {
+      description: "Changelog URL for n8n-mcp",
+      matchPackageNames: ["/czlonkowski/n8n-mcp/"],
+      changelogUrl: "https://github.com/czlonkowski/n8n-mcp/blob/main/CHANGELOG.md",
+    },
+    {
+      description: "Changelog URL for Ollama",
+      matchPackageNames: ["/ollama/ollama/"],
+      changelogUrl: "https://github.com/ollama/ollama/blob/main/README.md",
+    },
   ],
 }
