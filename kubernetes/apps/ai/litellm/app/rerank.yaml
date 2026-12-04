@@ -39,6 +39,20 @@ spec:
     - intel
     - --load-format
     - fastsafetensors
+  extraVolumes:
+    - name: local-cache
+      persistentVolumeClaim:
+        claimName: nuc2-model-cache
+  extraVolumeMounts:
+    - name: local-cache
+      mountPath: /root/.cache/flashinfer
+      subPath: .cache/flashinfer
+    - name: local-cache
+      mountPath: /root/.cache/huggingface
+      subPath: .cache/huggingface
+    - name: local-cache
+      mountPath: /root/.cache/vllm
+      subPath: .cache/vllm
   rolloutPolicy:
     waitForIdle: false
     idleTimeoutSeconds: 300
