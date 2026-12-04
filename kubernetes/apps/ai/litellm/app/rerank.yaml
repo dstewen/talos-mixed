@@ -46,6 +46,7 @@ spec:
   priority: high
   nodeSelector:
     kubernetes.io/hostname: nuc2
+  skipModelInit: true
   resources:
     cpu: "2000m"
     memory: "8Gi"
