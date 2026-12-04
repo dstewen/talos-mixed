@@ -32,7 +32,7 @@ metadata:
 spec:
   modelRef: gemma-4-e4b-it
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:35fe27d4831142e5e6925a24980947074a57d812aec17bd3d551089502aa909e
+  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:6c91937c5dafb666f639066f4848dba540078786ac846c8525bea1aee77fe3df
   podLabels:
     igpu-workload: "true"
   topologySpreadConstraints:
