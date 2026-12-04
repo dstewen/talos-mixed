@@ -41,6 +41,10 @@ spec:
   env:
     - name: HF_HOME
       value: /root/.cache/huggingface
+    - name: OverrideDefaultFP64Settings
+      value: "1"
+    - name: IGC_EnableDPEmulation
+      value: "1"
   extraVolumes:
     - name: local-cache
       persistentVolumeClaim:
