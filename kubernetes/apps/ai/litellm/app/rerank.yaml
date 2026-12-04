@@ -26,6 +26,7 @@ metadata:
 spec:
   modelRef: rerank
   runtime: vllm
+  image: vllm/vllm-openai-xpu:v0.34.0
   mode: rerank
   contextSize: 8192
   parallelSlots: 2
