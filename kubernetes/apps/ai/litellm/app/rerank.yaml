@@ -4,13 +4,10 @@ kind: Model
 metadata:
   name: rerank
 spec:
-  source: hf://ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF
+  source: hf://Qwen/Qwen3-Reranker-0.6B
   sourceSecretRef:
     name: huggingface
-  files:
-    - qwen3-reranker-0.6b-q8_0.gguf
-  format: gguf
-  quantization: Q8_0
+  format: safetensors
   hardware:
     accelerator: intel
     gpu:
@@ -28,23 +25,21 @@ metadata:
   name: rerank
 spec:
   modelRef: rerank
-  runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:625192eab33973e92002f7c3ac45b6b0887d250f18cba1541664802330087ad9
+  runtime: vllm
   mode: rerank
   contextSize: 8192
   parallelSlots: 2
   batchSize: 2048
   uBatchSize: 2048
   extraArgs:
-    - --cont-batching
-    - --flash-attn
-    - "on"
-    - --load-mode
-    - mmap
-    - --threads
-    - "4"
-    - --threads-batch
-    - "4"
+    - --max-model-len
+    - "8192"
+    - --gpu-memory-utilization
+    - "0.7"
+    - --device
+    - intel
+    - --load-format
+    - fastsafetensors
   rolloutPolicy:
     waitForIdle: false
     idleTimeoutSeconds: 300
