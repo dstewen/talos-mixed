@@ -36,8 +36,6 @@ spec:
     - "8192"
     - --gpu-memory-utilization
     - "0.7"
-    - --device
-    - intel
     - --load-format
     - fastsafetensors
   env:
