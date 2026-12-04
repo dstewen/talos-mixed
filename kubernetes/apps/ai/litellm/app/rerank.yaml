@@ -36,8 +36,7 @@ spec:
     - "8192"
     - --gpu-memory-utilization
     - "0.7"
-    - --load-format
-    - fastsafetensors
+    - --enforce-eager
   env:
     - name: HF_HOME
       value: /root/.cache/huggingface
@@ -50,6 +49,7 @@ spec:
       persistentVolumeClaim:
         claimName: ms2-model-cache
   vllmConfig:
+    dtype: float16
     hfTokenSecretRef:
       name: huggingface
       key: HF_TOKEN
@@ -73,7 +73,7 @@ spec:
   skipModelInit: true
   resources:
     cpu: "2000m"
-    memory: "8Gi"
+    memory: "12Gi"
   endpoint:
     path: /v1/rerank
     port: 8000
