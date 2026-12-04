@@ -44,7 +44,7 @@ spec:
   extraVolumes:
     - name: local-cache
       persistentVolumeClaim:
-        claimName: nuc2-model-cache
+        claimName: ms2-model-cache
   vllmConfig:
     hfTokenSecretRef:
       name: huggingface
