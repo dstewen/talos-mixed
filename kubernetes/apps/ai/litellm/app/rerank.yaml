@@ -75,6 +75,7 @@ spec:
     cpu: "2000m"
     memory: "8Gi"
   endpoint:
+    path: /v1/rerank
     port: 8000
     type: ClusterIP
   probeOverrides:
