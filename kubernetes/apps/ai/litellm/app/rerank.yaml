@@ -30,7 +30,6 @@ spec:
   contextSize: 8192
   parallelSlots: 2
   batchSize: 2048
-  uBatchSize: 2048
   extraArgs:
     - --max-model-len
     - "8192"
