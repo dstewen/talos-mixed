@@ -65,7 +65,7 @@ spec:
   replicas: 1
   priority: high
   nodeSelector:
-    kubernetes.io/hostname: nuc2
+    kubernetes.io/hostname: ms2
   skipModelInit: true
   resources:
     cpu: "2000m"
