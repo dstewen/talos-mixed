@@ -44,7 +44,6 @@ spec:
           namespace: monitoring
         spec:
           type: NodePort
-          externalTrafficPolicy: Local
           selector:
             app.kubernetes.io/name: alloy
             app.kubernetes.io/instance: alloy
