@@ -137,7 +137,8 @@ spec:
       enabled: false
     sidecar:
       image:
-        repository: ghcr.io/home-operations/k8s-sidecar
+        registry: ghcr.io
+        repository: home-operations/k8s-sidecar
         tag: 2.14.3@sha256:cc81b13164b15474260b8721bb6a63da2212a704fb92b5496091aabae3038487
       enableUniqueFilenames: true
       rules:
