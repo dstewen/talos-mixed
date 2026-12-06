@@ -140,7 +140,7 @@ loki.relabel "talos_kernel" {
 	forward_to = [loki.write.default.receiver]
 
 	rule {
-		source_labels = ["__syslog_connection_hostname"]
+		source_labels = ["__syslog_connection_ip"]
 		target_label  = "source_host"
 	}
 }
