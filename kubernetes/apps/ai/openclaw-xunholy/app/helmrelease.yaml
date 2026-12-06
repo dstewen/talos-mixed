@@ -198,7 +198,7 @@ spec:
           mission-control:
             image:
               repository: ghcr.io/builderz-labs/mission-control
-              tag: v2.3.0@sha256:695063d5f12bba3cfe1582f56f88b08a2a2bef548d57662d41d51f87e79679a5
+              tag: v2.4.0@sha256:8ef5803ad56c202842d2f76eed9554e8f0edc8a5066e343275417bb6115db8e3
             env:
               #              OPENCLAW_BIN: "/home/node/.local/bin/openclaw"
               OPENCLAW_GATEWAY_HOST: "127.0.0.1"
