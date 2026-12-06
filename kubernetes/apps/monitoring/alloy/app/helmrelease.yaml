@@ -35,6 +35,7 @@ spec:
           port: 5141
           targetPort: 5141
           protocol: TCP
+          nodePort: 30514
     controller:
       podAnnotations:
         configmap.reloader.stakater.com/reload: *name
