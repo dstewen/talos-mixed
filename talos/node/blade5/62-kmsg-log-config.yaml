@@ -1,4 +1,4 @@
 apiVersion: v1alpha1
 kind: KmsgLogConfig
 name: alloy
-url: tcp://10.200.15.35:5141/
+url: tcp://10.200.15.35:30514/
