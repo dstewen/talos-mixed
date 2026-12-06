@@ -134,6 +134,16 @@ loki.relabel "syslog" {
 		target_label  = "connection_hostname"
 	}
 }
+// Talos kernel logs source: map connection source IP to source_host label
+loki.relabel "talos_kernel" {
+	// __syslog_connection_hostname = source IP of the Talos node TCP connection
+	forward_to = [loki.write.default.receiver]
+
+	rule {
+		source_labels = ["__syslog_connection_hostname"]
+		target_label  = "source_host"
+	}
+}
 
 // loki.source.kubernetes tails logs from Kubernetes containers using the Kubernetes API.
 loki.source.kubernetes "pod_logs" {
@@ -239,6 +249,7 @@ loki.source.syslog "talos_kernel" {
     }
   }
   forward_to = [loki.process.talos_kernel.receiver]
+  relabel_rules = loki.relabel.talos_kernel.rules
 }
 
 loki.process "talos_kernel" {
@@ -247,7 +258,6 @@ loki.process "talos_kernel" {
   // Parse JSON from Talos kmsg (not syslog format)
   stage.json {
     expressions = {
-      hostname = "hostname",
       msg = "msg",
     }
   }
