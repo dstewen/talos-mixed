@@ -36,6 +36,23 @@ spec:
           targetPort: 5141
           protocol: TCP
           nodePort: 30514
+      extraObjects:
+        - apiVersion: v1
+          kind: Service
+          metadata:
+            name: alloy-kmsg
+            namespace: monitoring
+          spec:
+            type: NodePort
+            selector:
+              app.kubernetes.io/name: alloy
+              app.kubernetes.io/instance: alloy
+            ports:
+              - name: tcp-kmsg
+                port: 5141
+                targetPort: 5141
+                nodePort: 30514
+                protocol: TCP
     controller:
       podAnnotations:
         configmap.reloader.stakater.com/reload: *name
