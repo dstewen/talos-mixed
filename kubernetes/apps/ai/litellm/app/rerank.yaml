@@ -35,6 +35,10 @@ spec:
     - name: local-cache
       persistentVolumeClaim:
         claimName: ms2-model-cache
+    - name: shm
+      emptyDir:
+        medium: Memory
+        sizeLimit: 1Gi
   vllmConfig:
     dtype: float16
     hfTokenSecretRef:
@@ -50,6 +54,8 @@ spec:
     - name: local-cache
       mountPath: /root/.cache/vllm
       subPath: .cache/vllm
+    - name: shm
+      mountPath: /dev/shm
   rolloutPolicy:
     waitForIdle: false
     idleTimeoutSeconds: 300
