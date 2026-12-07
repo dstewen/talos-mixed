@@ -32,7 +32,7 @@ metadata:
 spec:
   modelRef: bge-reranker-v2-m3
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:98d57d6f3af28859ac69a337a80fbad34305e9ff9310240ba2759b28f0eb93cc
+  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:c8e5600fa19c80832f2179df838f64c2ebeae7886371df6a92105505abbd9cd4
   contextSize: 131072
   parallelSlots: 2
   flashAttention: true
