@@ -341,10 +341,7 @@ data:
                 "input": ["text", "image"],
                 "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
                 "contextWindow": 262144,
-                "maxTokens": 4096,
-                "params": {
-                  "num_ctx": 262144
-                }
+                "maxTokens": 4096
               },
               {
                 "id": "gemma4-26b-a4b-nvfp4-no-thinking",
@@ -353,10 +350,7 @@ data:
                 "input": ["text", "image"],
                 "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
                 "contextWindow": 262144,
-                "maxTokens": 4096,
-                "params": {
-                  "num_ctx": 262144
-                }
+                "maxTokens": 4096
               },
               {
                 "id": "qwen3.5-4b-utility",
@@ -374,10 +368,7 @@ data:
                 "input": ["text", "image"],
                 "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
                 "contextWindow": 262144,
-                "maxTokens": 4096,
-                "params": {
-                  "num_ctx": 262144
-                }
+                "maxTokens": 4096
               },
               {
                 "id": "qwen3.8-flash-next",
