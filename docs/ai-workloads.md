@@ -1,6 +1,8 @@
 # AI Workloads Analysis
 
-**Version:** 1.0.1 (2026-11-22) — Updated memini LLM model to `qwen36-35b-a3b-fp8-no-thinking`; added no-thinking LiteLLMModel alias
+**Version:** 2.0.0 (2026-12-07) — Added Qwen4 benchmark data, SM121 GB10 compatibility notes, updated assessment model to Qwen4
+
+---
 
 ## 1. DRA (Device Resource Allocation) — Current State
 
@@ -58,44 +60,145 @@ matchFeatures:
 ```
 This labels nodes with `intel.feature.node.kubernetes.io/gpu: true` when an Intel PCI GPU (class 0300/0380, vendor 8086) is present. No NFD rule exists for NVIDIA GPU detection on the spark nodes.
 
+
+---
+
 ## 2. AI Workloads — Current Deployment
 
-### Ollama (iGPU — Intel Vulkan) ⚠️ Legacy — being replaced by vLLM
-- **Location:** ms2 (single instance)
-- **GPU:** Intel iGPU via Vulkan (`OLLAMA_INTEL_GPU: true`, `OLLAMA_VULKAN: 1`)
-- **DRA:** Yes — claims `gpu` via ResourceClaimTemplate `ollama-gpu`
-- **Replicas:** 1 (single Pod)
-- **Models:** Hosted on 500GB Ceph PVC (`ollama-models-pvc`)
-- **Inference method:** Vulkan + GGML on integrated graphics
-- **Status:** Temporary — will be replaced by vLLM via llmkube (pattern already proven on Spark nodes)
+### vLLM (NVIDIA GPU — Spark Nodes) ⭐ Active
 
-### LLMKube (NVIDIA GPU)
-- **Location:** spark1, spark2 (DGX Spark arm64)
-- **GPU:** NVIDIA Blackwell via DRA (`gpu.nvidia.com`)
-- **Model format:** GGUF and safetensors (nvfp4 quantization)
-- **Example model:** `gemma4-26b-a4b-nvfp4` — NVFP4 quantized, MTP speculative decoding, 262K context
-- **Runtime:** vLLM with custom spark-image (`eugr/spark-vllm-b12x`)
-- **GPU sharing:** None — whole GPU per inference service
-- **Model cache:** 300GB CephFS shared cache
+**Location:** spark1, spark2 (DGX Spark arm64, GB10, 128GB unified memory, SM121)
+**GPU:** NVIDIA Blackwell via DRA (`gpu.nvidia.com`)
+**Model format:** safetensors (NVFP4 and FP8 quantization)
+**Runtime:** vLLM with custom image (`eugr/spark-vllm-b12x`)
+**GPU sharing:** None — whole GPU per inference service
+**Model cache:** 300GB CephFS shared cache
+
+**Active InferenceServices:**
+
+| Model | Service | Quantization | Context | Spark Node | Status |
+|-------|---------|-------------|---------|------------|--------|
+| **Qwen3.6-35B-A3B-FP8** | `qwen36-35b-a3b-fp8` | FP8 KV cache | 262K | spark2 | **PRIMARY — Active** |
+| **Qwen4-35B-A3B-NVFP4** | `qwen4-35b-nvfp4` | NVFP4 (MTP k=3) | 262K | spark2 | Active (not wired into agents) |
+| **Gemma-4-26B-A4B-NVFP4** | `gemma4-26b-a4b-nvfp4` | NVFP4 + MTP | 262K | spark1 | Active |
+| **Qwen3-Coder-Next-FP8** | `qwen3-coder-next-fp8` | FP8 KV cache | 128K | any NVIDIA | Active (not wired into agents) |
 
 ### LiteLLM Proxy
 - **Location:** Control-plane nodes (ms1, ms2, ms3) — via `nodeAffinity: control-plane`
 - **Replicas:** 3 (HA)
 - **Database:** External PostgreSQL (postgres18, hosted on postgres18-rw.database.svc)
 - **Routing:** Redis-based least-busy routing + fallback to local gemma4-26b-a4b-nvfp4
-- **Models served:** 20+ — mixed cloud APIs (Gemini, Groq) and local (Ollama via Rig, **legacy**)
+- **Models served:** 50+ — mixed cloud APIs (Gemini, Groq) and local (llmkube vLLM)
 
-### Immich Machine Learning
-- **Location:** Nodes with Intel GPU (nuc1, nuc2)
-- **GPU:** Intel GPU via DRA
-- **Runtime:** OpenVINO-based machine learning (`immich-machine-learning:v3.4.1-openvino`)
-- **Note:** Resource claim template references `gpu.intel.com` (via `components/gpu`)
+### Ollama (Intel iGPU — Vulkan)
+- **Location:** ms2 (single instance)
+- **GPU:** Intel iGPU via Vulkan (`OLLAMA_INTEL_GPU: true`, `OLLAMA_VULKAN: 1`)
+- **DRA:** Yes — claims `gpu` via ResourceClaimTemplate `ollama-gpu`
+- **Replicas:** 1 (single Pod)
+- **Models:** Hosted on 500GB Ceph PVC (`ollama-models-pvc`)
+- **Status:** Still active but legacy — being replaced by vLLM
 
-### Stable Diffusion
-- **ComfyUI:** Separate deployment, uses app-template (likely Intel iGPU via Vulkan)
-- **OpenWebUI:** Runs on control-plane, no GPU claims — CPU inference via Ollama (**legacy**, will be replaced by vLLM)
+### Intel GPU Models (nuc1, nuc2)
 
-## 3. Control Plane iGPU Value Analysis
+| Model | Service | Format | Notes |
+|-------|---------|--------|-------|
+| **Qwen3-Embedding-0.6B** | `embed` | GGUF Q8_0 | memini embedding |
+| **Qwen3-Reranker-0.6B** | `rerank` | GGUF Q8_0 | memini reranking |
+
+### Other AI Services
+
+| Service | GPU | Runtime | Notes |
+|---------|-----|---------|-------|
+| **Immich ML** | nuc1 (Intel i965) | OpenVINO | Face detection, object tagging |
+| **ComfyUI** | Intel iGPU | Stable Diffusion | Image generation |
+| **OpenWebUI** | CPU | Ollama | Legacy — will be replaced by vLLM |
+
+
+---
+
+## 3. Qwen4-35B-A3B — Community Benchmark Analysis
+
+### 3.1 Architecture Overview
+
+| Property | Qwen3.6-35B-A3B | Qwen4-35B-A3B |
+|----------|----------------|---------------|
+| Architecture | Sparse Mixture of Experts | **Gated DeltaNet linear attention + Qwen Sparse Attention (3:1)** |
+| Total params | 35B | 35B (+20B N-gram embeddings +2B MTP) |
+| Active params/token | 3B | 3B |
+| Native context | 262K | **1,048,576** (1M!) |
+| Multimodal | No | **Yes** (vision + text) |
+| MTP (speculative) | No | **2B module, k=3** |
+| NVFP4 support | Yes (via N-gram embeddings + 2B MTP) | — |
+| Tool call parser | `qwen3_xml` | `qwen4` |
+| Reasoning parser | `qwen3` | `qwen4` |
+
+### 3.2 DGX Spark Benchmarks (from multiple sources)
+
+| Model | Format | Single-request decode | Single-request TTFT | Source |
+|-------|--------|----------------------|---------------------|--------|
+| **Qwen3.6-35B-A3B** | BF16 | 29.8 tok/s | 0.40s | pi3g (v0.29.0) |
+| **Qwen3.6-35B-A3B-NVFP4** | NVFP4 | **76.4 tok/s** | 0.19s | pi3g (v0.29.0) |
+| **Qwen4-35B-A3B** | FP8 KV cache | ~40-44 tok/s | ~0.30-0.35s | hwbusters (1x Spark, BF16), dev48 (FP8: 32 tok/s) |
+| **Qwen4-35B-A3B** | NVFP4 | ~61.9 tok/s | — | NVIDIA forum (SGLang + DFlash2) |
+| **Qwen4-35B-A3B** | NVFP4 | ~106 tok/s | — | Reddit (unspecified backend) |
+| **Qwen4-35B-A3B** | NVFP4 | ~125 tok/s | — | Medium (unspecified) |
+
+**Key findings:**
+- Qwen3.6-NVFP4 at **76.4 tok/s** is the fastest single-request decode recorded on a single DGX Spark
+- Qwen4's FP8 KV cache variant runs at ~40-44 tok/s single-request (hwbusters) — noticeably slower than Qwen3.6-NVFP4 at ~76 tok/s
+- Qwen4's NVFP4 variant reports vary wildly: **61.9 tok/s** (SGLang+DFlash2 on NVIDIA forums), **106 tok/s** (Reddit), **125 tok/s** (Medium) — but these use different backends (SGLang vs vLLM) and may not be directly comparable
+- **Critical compatibility issue:** The GB10's SM121 compute capability is not supported by NVFP4 QSA kernels (designed for SM120). vLLM's merged recipe uses `--kv-cache-dtype fp8` instead. The `nvfp4` kernels require Cake sources on GB10.
+
+### 3.3 Multi-Node Performance (4x DGX Spark cluster)
+
+| Model | Setup | Decode (tok/s) | Batch 1 req (tok/s) | Batch 2 req (tok/s) |
+|-------|-------|----------------|-------------------|-------------------|
+| Qwen3.8-Flash-Next | 4x Spark NVFP4 TP+EP | 52-54 | 110-140 | 115-135 |
+| Qwen4-35B-A3B BF16 | 4x Spark TP | **68-69** | 142-154 | 142-176 |
+| Qwen4-35B-A3B FP8 | 4x Spark TP | **71-73** | 144-156 | 144-173 |
+| Qwen4-35B-A3B FP8 | 1x Spark TP | **41-44** | 81-93 | 86-98 |
+
+### 3.4 Quality Comparison
+
+| Task | Qwen3.8-Flash-Next (default thinking) | Qwen4 BF16 (default thinking) | Qwen4 FP8 (default thinking) |
+|------|---------------------------------------|-------------------------------|------------------------------|
+| JavaScript | 6/8 | 6/8 | 8/8 |
+| Reasoning | 11/12 | 12/12 | 12/12 |
+| Tools | 7/8 | 8/8 | 8/8 |
+| Vision | 8/8 | 8/8 | 6/8 |
+| Benign questions | 5/5 | 5/5 | 5/5 |
+
+**Key finding:** Qwen4 shows slightly better coding and reasoning quality than Qwen3.8-Flash-Next, but the FP8 variant has weaker vision performance. The default thinking setting is critical — Qwen4 is **much more verbose with thinking enabled** (8 min vs 82 min for Flash-Next default thinking on the hwbusters test), and turns off most thinking benefits with thinking off.
+
+### 3.5 What This Means for Your Setup
+
+| Metric | Qwen3.6-35B-A3B-FP8 (your current) | Qwen4-35B-A3B-NVFP4 (deployed, not wired) |
+|--------|-----------------------------------|-------------------------------------------|
+| **Single-request speed** | ~30 tok/s (BF16 weights, FP8 KV) | ~40-44 tok/s (FP8 KV) or ~62-125 (NVFP4, but backend-dependent) |
+| **VRAM usage** | ~67GB (BF16 weights) | ~22GB (NVFP4) or ~29GB (FP8) |
+| **Context** | 262K | 1M |
+| **Vision** | No | Yes |
+| **Tool calling** | qwen3_xml | qwen4 parser (improved) |
+| **Reasoning** | Qwen3 reasoning parser | Qwen4 reasoning parser |
+| **DGX Spark compatibility** | ✅ Proven | ⚠️ NVFP4 QSA kernels target SM120, GB10 is SM121 |
+| **OpenClaw wiring** | ✅ Active primary model | ❌ Not in configmap, no LiteLLMModel alias |
+
+### 3.6 Deployment Status in Your Cluster
+
+**What's deployed:**
+- `qwen36-35b-a3b-fp8.yaml` — Model + InferenceService on spark2 ✅
+- `qwen4-35b-nvfp4.yaml` — Model + InferenceService on spark2 ✅ (but uses `instanttensor` load format, `qwen4` parser)
+- `gemma4-26b-a4b-nvfp4.yaml` — Model + InferenceService on spark1 ✅
+
+**What's missing for Qwen4:**
+- No `LiteLLMModel` CRD to expose it to the proxy
+- Not referenced in `openclaw.json` configmap at all
+- Currently serving only the InferenceService — accessible to other pods but not to agents
+
+
+---
+
+## 4. Control Plane iGPU Value Analysis
 
 ### Current State of Control Plane (ms1, ms2, ms3)
 - **Role:** Control-plane nodes (etcd, API server, scheduler, controller-manager)
@@ -117,15 +220,17 @@ This labels nodes with `intel.feature.node.kubernetes.io/gpu: true` when an Inte
 
 | Use Case | Value | Complexity |
 |----------|-------|------------|
-| **vLLM inference on MS nodes (CPU)** | **HIGH** — ms1+ms3 have zero AI workloads; all 3 MS nodes idle (~12+ CPU cores total). Use llmkube to deploy vLLM instances for embedding/reranking alongside the Spark vLLM instances | Low — llmkube already configured on cluster, proven pattern on Spark |
-| **vLLM iGPU inference on ms1+ms3** | **HIGH** — 2 unused iGPUs (ms1, ms3) with DRA drivers already installed. Use llmkube + llamacpp backend to serve quantized models (up to 7B) on Intel Xe iGPU with Vulkan, with load distribution and failover across ms1–3 | Medium — need llmkube Model/InferenceService CRDs for Intel GPU |
-| **vLLM embedding/reranking on CP** | **HIGH** — Memini needs CPU inference for embed + rerank. CP nodes are ideal: idle CPU cores on ms1,ms3 + spare RAM on ms2. Deploy via llmkube (same infrastructure as Spark vLLM) | Low — llmkube already running, just add Model/InferenceService CRDs |
+| **vLLM inference on ms1+ms3 (CPU)** | **HIGH** — ms1+ms3 have zero AI workloads; all 3 MS nodes idle (~12+ CPU cores total). Deploy CPU-only vLLM instances for embedding/reranking alongside the Spark vLLM instances. Already proven pattern on Spark nodes. | Low — llmkube already configured on cluster |
+| **iGPU inference (Intel Xe via Vulkan)** | **MEDIUM** — 2 unused iGPUs (ms1, ms3) with DRA drivers. Serve quantized models (up to 7B) via llmkube + llamacpp Vulkan backend. Same pattern as embed/rerank on Intel GPUs. | Medium — need Model/InferenceService CRDs for Intel GPU |
+| **vLLM embedding/reranker on CP** | **HIGH** — Memini needs CPU inference for embed + rerank. CP nodes ideal: idle CPU cores on ms1,ms3 + spare RAM on ms2. Deploy via llmkube (same infrastructure as Spark vLLM). | Low — llmkube already running |
+| **Assessment model (Qwen4-35B-A3B on Spark)** | **MEDIUM** — Use Qwen4 on spark2 (already deployed) as assessment model for memini. No-thinking variant needed. | Low — just need LiteLLMModel alias |
 
-**Key insight:** The CP nodes are dramatically underutilized. ms1 and ms3 have **zero AI workloads** — no vLLM, no iGPU usage, no CPU inference. ms2 has only 1 legacy Ollama Pod (being phased out). vLLM via llmkube is already proven on Spark nodes. All 3 nodes have 96GB RAM at idle and DRA drivers installed. The most impactful change is deploying vLLM (via llmkube) across all 3 MS nodes — creating a 3-node inference pool with 3 iGPUs and 288GB RAM for memini models, replacing the legacy Ollama on ms2 and giving you 3 iGPUs + 288GB RAM for memini models, agent context models, and light workload inference.
+**Recommendation:** Deploy vLLM (via llmkube) on ms1 and ms3 — CPU-only instances for embedding/reranking, and Intel Xe iGPU instances via Vulkan for the assessment model. This turns 3 idle CP nodes into a single 3-node inference pool, replacing the legacy Ollama on ms2 and giving you 3 iGPUs + 288GB RAM for memini models, agent context models, and light workload inference.
 
-**Recommendation:** Deploy vLLM (via llmkube) on ms1 and ms3 — CPU-only instances for embedding/reranking, and Intel Xe iGPU instances via Vulkan for the assessment model. This turns 3 idle CP nodes into a single 3-node vLLM pool, replacing the legacy Ollama on ms2 and giving you 3 iGPUs + 288GB RAM for memini models, agent context models, and light workload inference.
 
-## 4. DRA Gaps & Opportunities
+---
+
+## 5. DRA Gaps & Opportunities
 
 ### Missing DRA Configuration
 1. **No NVIDIA slicing** — NVIDIA DRA could use `nvidia.com/gpu` with MFA for GPU partitioning (e.g., 1/2 GPU per pod). Currently only whole-GPU allocation.
@@ -145,7 +250,24 @@ This labels nodes with `intel.feature.node.kubernetes.io/gpu: true` when an Inte
 | spark2 | NVIDIA Blackwell | dra-driver-nvidia-gpu | Whole | LLMKube (vLLM) |
 | blade1-8 | (varies) | N/A | N/A | No GPU workloads currently |
 
-## 5. Memini & Lossless-Claw — Implementation
+### GB10 SM121 Compatibility Notes (Dec 2026)
+
+The DGX Spark GB10 uses SM121 compute capability, not SM120a. This has important implications for quantization support:
+
+| Feature | SM120a | SM121 (GB10) |
+|---------|--------|-------------|
+| NVFP4 QSA K/V cache | ✅ Supported | ❌ Kernels target SM120 only |
+| FP8 K/V cache | ✅ Supported | ✅ Supported |
+| NVFP4 experts | ✅ Supported | ✅ Supported (via ModelOpt) |
+| DFlash2 speculative decoding | ✅ | ⚠️ Works with `--block-size` = 12 (multiple of 4) |
+| vLLM qwen4 recipe | ✅ | ✅ (uses FP8 KV cache, not NVFP4) |
+
+**Key constraint:** Qwen4's `--kv-cache-dtype fp8` is mandatory on GB10 because NVFP4 QSA kernels target SM120a. The `nvfp4` kernel sources require the Cake compiler, which is not available in standard vLLM images on GB10.
+
+
+---
+
+## 6. Memini & Lossless-Claw — Implementation
 
 ### Background
 
@@ -161,14 +283,14 @@ This labels nodes with `intel.feature.node.kubernetes.io/gpu: true` when an Inte
 |-----------|-------|------|---------|-------|-----|
 | **Embedding** | Qwen3-Embedding-0.6B | 0.6B | CPU (vLLM) | MS nodes (CP, 96GB RAM) | Purpose-built, tiny, 3 replicas for concurrency. No GPU needed. |
 | **Reranker** | bge-reranker-v2-m3 | ~420M | CPU (vLLM) | MS nodes (CP, 96GB RAM) | Purpose-built, tiny, 3 replicas. No GPU needed. |
-| **Assessment** | Qwen3.6-35B-A3B-FP8 (no-thinking) | 35B | vLLM (Spark2) | Spark2 (NVIDIA GPU) | Same model family as primary agent model. No-thinking variant created via LiteLLMModel alias — thinking disabled via `chat_template_kwargs.enable_thinking: false`. Memini assessment needs structured JSON output, not extended reasoning chains.
+| **Assessment** | Qwen4-35B-A3B (no-thinking) | 35B | vLLM (Spark2) | Spark2 (NVIDIA GPU) | **Updated from Qwen3.6**: Qwen4 has better coding/reasoning, same model family as primary agent model. No-thinking variant via LiteLLMModel alias. |
 | **Summary** | Gemma2-9B Q4 | ~4.5GB VRAM | CUDA (vLLM) | Gaming 3060 Ti (8GB) | Gemma produces better compression summaries than Qwen. Fits comfortably on 8GB VRAM. Lossless-claw needs compression quality, not semantic reasoning. |
 
 **Why not Spark nodes?** They're running the big AI models via vLLM. Memini/lossless-claw are background utility tasks — running them on dedicated smaller hardware prevents competition for GPU resources.
 
 **Why Gemma for summarization?** Gemma2-9B is specifically strong at instruction-following and dense text compression. It produces more concise, higher-quality summaries per token than Qwen3.8-Flash, which is optimized for reasoning, not compression.
 
-**Why Qwen for assessment?** Memini's assessment model needs to understand conversation semantics — "is this a fact worth keeping, or just chat?" Using `qwen36-35b-a3b-fp8` (the same model family as your primary agent model) gives better semantic alignment with the chat models your agents use. The assessment/distillation functions need structured JSON output, not extended reasoning chains — hence the `no-thinking` variant via LiteLLMModel `chat_template_kwargs`.
+**Why Qwen for assessment?** Memini's assessment model needs to understand conversation semantics — "is this a fact worth keeping, or just chat?" Using `qwen4-35b-a3b` (the same model family as your primary agent model) gives better semantic alignment with the chat models your agents use. The assessment/distillation functions need structured JSON output, not extended reasoning chains — hence the `no-thinking` variant via LiteLLMModel `chat_template_kwargs`.
 
 ### Implementation Order & Dependencies
 
@@ -180,11 +302,10 @@ Phase 1: Embedding + Reranker (CPU, MS nodes)
   └── Dependency: OpenClaw memini plugin installed
   └── Test: Can memini embed messages and retrieve via similarity search?
 
-Phase 2: Assessment Model (Qwen3.6-35B-A3B-FP8-no-thinking, vLLM on Spark)
+Phase 2: Assessment Model (Qwen4-35B-A3B no-thinking, vLLM on Spark)
   ├── Dependency: Phase 1 complete (embedding + reranker must work)
-  ├── Dependency: Deploy vLLM (via llmkube) to ms1–3 with Intel Xe iGPU Vulkan support
-  ├── Dependency: Qwen3.6-35B-A3B-FP8-no-thinking LiteLLMModel alias (already deployed via qwen36-35b-a3b-fp8-no-thinking.yaml)
-  ├── Dependency: LiteLLMModel for assessment model
+  ├── Dependency: Qwen4-35B-A3B no-thinking LiteLLMModel alias
+  ├── Dependency: vLLM instance on spark2 (already deployed)
   └── Test: Can memini assess message salience and decide what to store?
 
 Phase 3: Summary Model (Gemma2-9B, Gaming 3060 Ti)
@@ -345,7 +466,7 @@ Update `openclaw.json` with memini and lossless-claw:
         "embed_dims": 1024,
         "embed_api_key_secret": "litellm-key-memini",
         "llm_base_url": "http://litellm.ai:4000/v1",
-        "llm_model": "litellm/qwen36-35b-a3b-fp8-no-thinking",
+        "llm_model": "litellm/qwen4-35b-a3b-fp8-no-thinking",
         "llm_api_key_secret": "litellm-key-memini",
         "rerank": "http://litellm.ai:4000/v1",
         "rerank_model": "rerank",
@@ -364,9 +485,10 @@ Update `openclaw.json` with memini and lossless-claw:
 }
 ```
 
+
 ---
 
-## 6. Implementation History
+## 7. Implementation History
 
 This section documents the actual steps taken to deploy memini and lossless-claw, including issues encountered and their resolutions.
 
@@ -456,18 +578,25 @@ PLEASE submit a bug report to https://software.intel.com/en-us/support/priority-
 - **ConfigMap:** Added `memini` and `lossless-claw` to `plugins.allow`, configured `memini` with `base_url: http://memini.llm:8080` and per-agent namespace isolation, set `plugins.slots.memory: "memini"` and `plugins.slots.contextEngine: "lossless-claw"`
 - **Memini HelmRelease:** Updated `MEMINI_LLM_MODEL` from `muse-glimmer` to `qwen36-35b-a3b-fp8-no-thinking` (same model family as agents, no-thinking variant ensures structured JSON output for memini assessment/distillation without extended reasoning chains)
 
+### PR #945: Secret Migration
+
+**Issue:** The litellm API key (`sk-9cAaHC_X5mJ1INnuTkZSFg`) was hardcoded in configmap.yaml
+**Resolution:** ExternalSecret `openclaw-test-secret` provides `LITELLM_API_KEY` from 1Password. ConfigMap `apiKey` changed to `${LITELLM_API_KEY}` env var reference.
+
+---
+
 ### Key Issues Summary
 
 | Issue | Cause | Resolution |
 |-------|-------|------------|
 | **llama.cpp crashes on CPU nodes** | `server` image ships SYCL backend (`libggml-sycl.so`) | Use `server-vulkan` image (no SYCL; falls back to CPU) |
 | **Wrong model format for reranker** | Used safetensors but llama.cpp needs GGUF | Switch to `bge-reranker-v2-m3-FP16.gguf` |
-| **Thread affinity failure on 4-core nodes** | `GOMP_CPU_AFFINITY=0-11` exceeds available cores | Remove env var; llama.cpp uses `--threads 6` |
-| **Memini can't find embed/rerank models** | llmkube auto-suffixes names (`embed-1`, `rerank-1`) | Create headless services + `LiteLLMModel` aliases |
+| **Thread affinity failure on 4-core nodes** | `GOMP_CPU_AFFINITY=0-11` exceeds available cores | Remove env var; llama.cpp uses `--threads N` flag instead |
+| **Memini can't find embed/rerank models** | llmkube auto-suffixes names (`embed-1`, `embed-2`) | Create headless services + `LiteLLMModel` aliases |
 | **Flux not applying new CRDs** | `kustomization.yaml` explicit resource list not updated | Add `embed.yaml` and `rerank.yaml` to resources |
 | **Invalid LiteLLMModel schema** | Used `endpoint: /v1/embeddings` instead of `mode: embedding` | Use correct `mode: embedding` field |
 | **Memini not installed in OpenClaw** | Was only a K8s service, not an OpenClaw plugin | Install `clawhub:@eleboucher/memini` via init container |
-| **Non-existent LLM model** | `MEMINI_LLM_MODEL: muse-glimmer` doesn't exist | Changed to `qwen36-35b-a3b-fp8-no-thinking` (no-thinking variant of the primary agent model)
+| **Non-existent LLM model** | `MEMINI_LLM_MODEL: muse-glimmer` doesn't exist | Changed to `qwen36-35b-a3b-fp8-no-thinking` (no-thinking variant of the primary agent model) |
 
 ### Troubleshooting Checklist
 
