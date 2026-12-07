@@ -150,7 +150,7 @@ spec:
       - model_name: rerank
         litellm_params:
           model: cohere/rerank
-          api_base: http://rerank.ai.svc.cluster.local:8000/v1
+          api_base: http://rerank.ai.svc.cluster.local:8000
       - model_name: embed
         litellm_params:
           model: vllm/embedding
