@@ -8,6 +8,8 @@ spec:
   sourceSecretRef:
     name: huggingface
   format: safetensors
+  hardware:
+    accelerator: cpu
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
 apiVersion: inference.llmkube.dev/v1alpha1
@@ -17,7 +19,7 @@ metadata:
 spec:
   modelRef: rerank
   runtime: vllm
-  image: vllm/vllm-openai:v0.34.0
+  image: vllm/vllm-openai-cpu:v0.34.0
   mode: rerank
   contextSize: 8192
   parallelSlots: 2
