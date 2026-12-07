@@ -8,15 +8,6 @@ spec:
   sourceSecretRef:
     name: huggingface
   format: safetensors
-  hardware:
-    accelerator: intel
-    gpu:
-      enabled: true
-      vendor: intel
-      layers: 99
-      resourceClaims:
-        - name: gpu
-          resourceClaimTemplateName: llmkube-models-intel-gpu
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
 apiVersion: inference.llmkube.dev/v1alpha1
@@ -26,7 +17,7 @@ metadata:
 spec:
   modelRef: rerank
   runtime: vllm
-  image: vllm/vllm-openai-xpu:v0.34.0
+  image: vllm/vllm-openai:v0.34.0
   mode: rerank
   contextSize: 8192
   parallelSlots: 2
@@ -34,16 +25,10 @@ spec:
   extraArgs:
     - --max-model-len
     - "8192"
-    - --gpu-memory-utilization
-    - "0.7"
     - --enforce-eager
   env:
     - name: HF_HOME
       value: /root/.cache/huggingface
-    - name: OverrideDefaultFP64Settings
-      value: "1"
-    - name: IGC_EnableDPEmulation
-      value: "1"
   extraVolumes:
     - name: local-cache
       persistentVolumeClaim:
@@ -72,8 +57,8 @@ spec:
     kubernetes.io/hostname: ms2
   skipModelInit: true
   resources:
-    cpu: "2000m"
-    memory: "12Gi"
+    cpu: "4000m"
+    memory: "16Gi"
   endpoint:
     path: /v1/rerank
     port: 8000
