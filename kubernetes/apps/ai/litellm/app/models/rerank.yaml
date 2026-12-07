@@ -8,7 +8,7 @@ spec:
   modelName: rerank
   proxyRef: litellm
   params:
-    model: vllm/rerank
+    model: openai/rerank
     apiBase: http://rerank.ai.svc.cluster.local:8000/v1
     apiKey: memini-rerank
   info:
