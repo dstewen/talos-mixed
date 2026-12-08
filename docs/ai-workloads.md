@@ -1,6 +1,6 @@
 # AI Workloads Analysis
 
-**Version:** 2.0.0 (2026-12-07) — Added Qwen4 benchmark data, SM121 GB10 compatibility notes, updated assessment model to Qwen4
+**Version:** 2.1.0 (2026-12-08) — Added memini/litellm/rerank implementation details, fixed LiteLLM rerank model routing (local vLLM primary + Cohere fallback)
 
 ---
 
@@ -428,62 +428,56 @@ spec:
 
 For embedding and reranker models, create Model + InferenceService (CPU, targeting ms1–3):
 
-### Step 5: OpenClaw Configuration
+### Step 5: OpenClaw Configuration (✅ Completed)
 
-Update `openclaw.json` with memini and lossless-claw:
+Memini is installed as an OpenClaw plugin (`clawhub:@eleboucher/memini`) via init container and configured in the HelmRelease values.
 
-```json
-{
-  "agents": {
-    "defaults": {
-      "contextInjection": "continuation-skip",
-      "memini": {
-        "inject_recall_min_score": 0.85,
-        "inject_labels": ["tier", "age"]
-      }
-    },
-    "entries": {
-      "main": {
-        "tools": {
-          "allow": ["memory_recall", "memory_list", "memory_remember", "memory_forget", "memory_briefing"]
-        }
-      },
-      "planner": {
-        "tools": {
-          "allow": ["memory_recall", "memory_list", "memory_remember"]
-        }
-      },
-      // ... repeat for all 9 agents
-    }
-  },
-  "plugins": {
-    "allow": ["memini", "lossless-claw", ...],
-    "entries": {
-      "memini": {
-        "enabled": true,
-        "embed_base_url": "http://litellm.ai:4000/v1",
-        "embed_model": "embed",
-        "embed_dims": 1024,
-        "embed_api_key_secret": "litellm-key-memini",
-        "llm_base_url": "http://litellm.ai:4000/v1",
-        "llm_model": "litellm/qwen4-35b-a3b-fp8-no-thinking",
-        "llm_api_key_secret": "litellm-key-memini",
-        "rerank": "http://litellm.ai:4000/v1",
-        "rerank_model": "rerank",
-        "rerank_api_key_secret": "litellm-key-memini"
-      },
-      "lossless-claw": {
-        "enabled": true,
-        "llm_model": "litellm/gemma2-9b"
-      }
-    },
-    "slots": {
-      "memory": "memini",
-      "contextEngine": "lossless-claw"
-    }
-  }
-}
-```
+**memini HelmRelease config** (`kubernetes/apps/ai/memini/app/helmrelease.yaml`):
+
+| Setting | Value | Notes |
+|---------|-------|-------|
+| Backend | `sqlite` | Single-node store (no Postgres needed for single-user) |
+| Default namespace | `default` | Agent workspace isolation |
+| Embed base URL | `http://litellm.ai:4000/v1` | LiteLLM proxy (Qwen3-Embedding-0.6B, 1024-dim, 32k ctx) |
+| Embed model | `embed` | LiteLLMModel alias → `openai/qwen3-embedding` |
+| Embed dims | `1024` | Matches Qwen3-Embedding-0.6B |
+| Embed query prefix | `"Instruct: Given a user message, retrieve relevant past memories\nQuery: "` | Required by Qwen3-Embedding |
+| Embed API key | From `litellm-key-memini` secret | Virtual key auth |
+| LLM base URL | `http://litellm.ai:4000/v1` | LiteLLM proxy |
+| LLM model | `qwen36-35b-a3b-fp8` | Assessment/distillation model (primary agent model) |
+| LLM max tokens | `24576` | For long distillation output |
+| Rerank | `http://litellm.ai:4000/v1` | LiteLLM proxy for reranking recall results |
+| Rerank model | `rerank` | LiteLLMModel alias → local vLLM (primary) or Cohere (fallback) |
+| Promote min access | `3` | working → episodic retier threshold |
+| Short-term cap | `300` | Max working+episodic memories per namespace |
+| Demote after | `72h` | Demote unused durables to episodic |
+
+**LiteLLMModel aliases for memini:**
+
+| Model | LiteLLMModel name | Route | CRD file |
+|-------|------------------|-------|----------|
+| `embed` | `embed` | `openai/qwen3-embedding` → `qwen3-embedding.ai.svc:8080/v1` | `litellm/app/models/embed.yaml` |
+| `rerank` | `a-rerank` (primary) | `hosted_vllm/BAAI/bge-reranker-v2-m3` → `rerank.ai.svc:8000` | `litellm/app/models/a-rerank-local.yaml` |
+| `rerank` | `rerank` (fallback) | `cohere/rerank-english-v3.0` → `api.cohere.com` | `litellm/app/models/rerank.yaml` |
+| Assessment | `qwen36-35b-a3b-fp8-no-thinking` | `litellm/qwen36-35b-a3b-fp8` with `chat_template_kwargs` | `litellm/app/models/qwen36-35b-a3b-fp8-no-thinking.yaml` |
+
+**Background maintenance loops (from [memini docs](https://github.com/eleboucher/memini)):**
+
+| Loop | Cadence | Job |
+|------|---------|-----|
+| Sweeper | hourly | Purge expired, evict over-cap short-term, tombstone GC, demote stale durables |
+| Promoter | daily | Distill frequently-accessed short-term → durable semantic/procedural facts |
+| Dedup job | daily | Merge near-duplicates that slipped past write-time dedup |
+| Importance assessment | hourly | Backfill importance scores on durable rows (uses LiteLLM) |
+
+**Fsck** (health maintenance CronJob) runs at `0 5 * * *` — must be suspended during backup/restore.
+
+**How memini routing works:**
+1. memini calls `http://litellm.ai:4000/v1/embeddings` → LiteLLM routes to `embed` LiteLLMModel → `openai/qwen3-embedding` → qwen3-embedding InferenceService (CPU, ms1-3)
+2. memini calls `http://litellm.ai:4000/v1/rerank` → LiteLLM routes to `a-rerank` LiteLLMModel → `hosted_vllm/BAAI/bge-reranker-v2-m3` → rerank InferenceService (CPU, ms2)
+3. memini calls `http://litellm.ai:4000/v1/chat/completions` with `qwen36-35b-a3b-fp8-no-thinking` → LiteLLM routes to primary agent model (vLLM on spark2)
+
+The LiteLLMModel names `a-rerank` and `rerank` are alphabetical so the local vLLM instance sorts first and is tried before the Cohere API fallback.
 
 
 ---
@@ -495,6 +489,8 @@ This section documents the actual steps taken to deploy memini and lossless-claw
 ### Overview
 
 Memini was deployed across 9 PRs between Nov 21–22, 2026. The implementation followed a phased approach: embedding → reranker → LiteLLMModel aliases → plugin configuration.
+
+On Dec 8, the rerank model was fixed and made the primary for memini, with Cohere API as fallback. Multiple LiteLLMModel CRD fixes were needed to get vLLM rerank serving correctly.
 
 ### PR #836–841: Embedding Infrastructure
 
@@ -597,6 +593,14 @@ PLEASE submit a bug report to https://software.intel.com/en-us/support/priority-
 | **Invalid LiteLLMModel schema** | Used `endpoint: /v1/embeddings` instead of `mode: embedding` | Use correct `mode: embedding` field |
 | **Memini not installed in OpenClaw** | Was only a K8s service, not an OpenClaw plugin | Install `clawhub:@eleboucher/memini` via init container |
 | **Non-existent LLM model** | `MEMINI_LLM_MODEL: muse-glimmer` doesn't exist | Changed to `qwen36-35b-a3b-fp8-no-thinking` (no-thinking variant of the primary agent model) |
+| **Qwen3-Reranker-0.6B not a cross-encoder** | vLLM exposes `/rerank` only for CrossEncoder architecture; Qwen3-Reranker is a causal LLM | Switched to `BAAI/bge-reranker-v2-m3` (true cross-encoder) |
+| **vLLM rerank endpoint path** | Original path was `/v1/rerank` but llmkube serves at `/rerank` | Fixed InferenceService args to use `/rerank` endpoint |
+| **LiteLLMModel apiKeyRef format** | Cohere model used env var reference instead of `apiKeyRef` secret ref | Changed to proper `apiKeyRef: { name: litellm-secret, key: COHERE_API_KEY }` |
+| **LiteLLMModel modelName format** | Was `cohere/rerank` (provider-prefixed) which LiteLLM rejected | Changed to bare `rerank` name, provider specified in `params.model` |
+| **LiteLLMModel sort order** | `rerank.yaml` came before `a-rerank-local.yaml` alphabetically, so Cohere was primary | Renamed to `a-rerank-local.yaml` so local vLLM sorts first (primary), Cohere falls back |
+| **vLLM ONE_DNN CPU ISA** | `ONE_DNN_MAX_CPU_ISA` default caused issues loading rerank model on Intel CPUs | Set `ONE_DNN_MAX_CPU_ISA=AVX2` in env |
+| **vLLM model init** | `skipModelInit: true` was set but huggingface:// URLs need curl for model loading | Reverted to `skipModelInit: false` (default) |
+| **vLLM dtype** | Rerank model was using `float16` | Changed to `bfloat16` for better numerical stability |
 
 ### Troubleshooting Checklist
 
@@ -611,3 +615,7 @@ For future deployments of llama.cpp models on Talos:
 7. **LiteLLMModel aliases:** Required when llmkube auto-suffixes model names (e.g., `embed-1`, `embed-2`) but the consumer expects bare names (`embed`)
 8. **Flux kustomization:** Always check that new CRD files are added to the kustomization's `resources:` list
 9. **LiteLLMModel schema:** Use `mode: embedding` or `mode: reranker`, NOT `endpoint: /v1/embeddings`
+10. **vLLM cross-encoder for rerank:** Only CrossEncoder architecture models support vLLM's `/rerank` endpoint. Qwen3-Reranker-0.6B is a causal LLM — use `BAAI/bge-reranker-v2-m3` or similar cross-encoder models.
+11. **LiteLLMModel naming for primary/fallback:** Use alphabetical naming (`a-` prefix) to control model sort order. Primary model should sort first alphabetically.
+12. **vLLM ONE_DNN:** For Intel CPUs, set `ONE_DNN_MAX_CPU_ISA=AVX2` in env to avoid ISA issues.
+13. **vLLM dtype for rerank:** Use `bfloat16` for better numerical stability with reranker models.
