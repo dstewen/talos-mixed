@@ -31,6 +31,8 @@ spec:
   env:
     - name: HF_HOME
       value: /root/.cache/huggingface
+    - name: DISABLE_VLLM_ONE_DNN
+      value: "true"
   extraVolumes:
     - name: local-cache
       persistentVolumeClaim:
