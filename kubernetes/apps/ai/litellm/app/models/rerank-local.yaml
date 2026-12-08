@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: rerank-local
+spec:
+  modelName: rerank
+  proxyRef: litellm
+  params:
+    model: hosted_vllm/Qwen/Qwen3-Reranker-0.6B
+    apiBase: http://rerank.ai.svc.cluster.local:8000
+  info:
+    mode: rerank
