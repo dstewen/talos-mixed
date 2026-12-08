@@ -3,7 +3,7 @@
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: rerank-local
+  name: a-rerank
 spec:
   modelName: rerank
   proxyRef: litellm
