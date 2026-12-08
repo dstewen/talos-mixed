@@ -134,7 +134,7 @@ data:
             "tools": {
               "profile": "coding",
               "deny": ["canvas"],
-              "alsoAllow": ["group:openclaw", "group:plugins", "browser", "web_fetch", "web_search", "group:messaging"],
+              "alsoAllow": ["group:sessions", "sessions_send", "sessions_yield", "read", "write"],
               "elevated": { "enabled": true }
             },
             "groupChat": {
@@ -155,6 +155,16 @@ data:
               "name": "Ideator Bot",
               "emoji": "💡"
             },
+            "tools": {
+              "alsoAllow": [
+                "group:sessions",
+                "sessions_send",
+                "sessions_yield",
+                "read",
+                "web_fetch",
+                "web_search"
+              ]
+            },
             "groupChat": {
               "mentionPatterns": ["@idea", "@ideator"]
             }
@@ -173,6 +183,20 @@ data:
               "name": "Critic Bot",
               "emoji": "🎯"
             },
+            "tools": {
+              "alsoAllow": [
+                "group:sessions",
+                "sessions_send",
+                "sessions_yield",
+                "read",
+                "write",
+                "edit",
+                "apply_patch",
+                "wiki_apply",
+                "wiki_get",
+                "wiki_lint"
+              ]
+            },
             "groupChat": {
               "mentionPatterns": ["@critic", "@Critic"]
             }
@@ -190,6 +214,17 @@ data:
             "identity": {
               "name": "Surveyor Bot",
               "emoji": "📚"
+            },
+            "tools": {
+              "alsoAllow": [
+                "group:sessions",
+                "sessions_send",
+                "sessions_yield",
+                "read",
+                "exec",
+                "web_fetch",
+                "web_search"
+              ]
             },
             "groupChat": {
               "mentionPatterns": ["@surveyor", "@survey"]
@@ -240,6 +275,20 @@ data:
               "name": "Writer Bot",
               "emoji": "✍️"
             },
+            "tools": {
+              "alsoAllow": [
+                "group:sessions",
+                "sessions_send",
+                "sessions_yield",
+                "read",
+                "write",
+                "edit",
+                "apply_patch",
+                "wiki_apply",
+                "wiki_get",
+                "wiki_search"
+              ]
+            },
             "groupChat": {
               "mentionPatterns": ["@writer", "@Writer"]
             }
@@ -258,6 +307,22 @@ data:
               "name": "Reviewer Bot",
               "emoji": "🔍"
             },
+            "tools": {
+              "alsoAllow": [
+                "group:sessions",
+                "sessions_send",
+                "sessions_yield",
+                "read",
+                "write",
+                "edit",
+                "apply_patch",
+                "wiki_apply",
+                "wiki_get",
+                "wiki_lint",
+                "wiki_search",
+                "wiki_status"
+              ]
+            },
             "groupChat": {
               "mentionPatterns": ["@review", "@Review"]
             }
@@ -275,6 +340,17 @@ data:
             "identity": {
               "name": "Scout Bot",
               "emoji": "📰"
+            },
+            "tools": {
+              "alsoAllow": [
+                "group:sessions",
+                "sessions_send",
+                "sessions_yield",
+                "read",
+                "exec",
+                "web_fetch",
+                "web_search"
+              ]
             },
             "groupChat": {
               "mentionPatterns": ["@scout", "@Scout"]
@@ -1808,7 +1884,7 @@ data:
           "visibility": "all"
         },
         "fs": {
-          "workspaceOnly": true
+          "workspaceOnly": false
         },
         "web": {
           "fetch": {
