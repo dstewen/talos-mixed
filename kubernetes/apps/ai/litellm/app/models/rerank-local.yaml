@@ -8,7 +8,7 @@ spec:
   modelName: rerank
   proxyRef: litellm
   params:
-    model: hosted_vllm/Qwen/Qwen3-Reranker-0.6B
+    model: hosted_vllm/BAAI/bge-reranker-v2-m3
     apiBase: http://rerank.ai.svc.cluster.local:8000
   info:
     mode: rerank
