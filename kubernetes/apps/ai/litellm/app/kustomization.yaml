@@ -7,8 +7,8 @@ resources:
   - ./embed.yaml
   - ./externalsecret.yaml
   - ./litellmproxy.yaml
-  - ./rerank-pvc.yaml
-  - ./rerank.yaml
+  #  - ./rerank-pvc.yaml
+  #  - ./rerank.yaml
   - ./servicemonitor.yaml
   - ./spark1-model-cache.yaml
   - ./spark2-model-cache.yaml
