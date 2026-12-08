@@ -65,7 +65,7 @@ spec:
   priority: high
   nodeSelector:
     kubernetes.io/hostname: ms2
-  skipModelInit: false
+  skipModelInit: true
   resources:
     cpu: "4000m"
     memory: "24Gi"
