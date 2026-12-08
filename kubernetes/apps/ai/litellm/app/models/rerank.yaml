@@ -9,7 +9,7 @@ spec:
   proxyRef: litellm
   params:
     model: cohere/rerank-english-v3.0
-    apiBase: https://api.cohere.com/v1
+    apiBase: https://api.cohere.com
     apiKeyRef:
       name: litellm-secret
       key: COHERE_API_KEY
