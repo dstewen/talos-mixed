@@ -9,7 +9,7 @@ spec:
   proxyRef: litellm
   params:
     model: cohere/rerank
-    apiBase: http://rerank.ai.svc.cluster.local:8000
-    apiKey: memini-rerank
+    apiBase: https://api.cohere.com/v2
+    apiKey: litellm-secret
   info:
     mode: rerank
