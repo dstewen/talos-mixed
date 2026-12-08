@@ -10,6 +10,6 @@ spec:
   params:
     model: cohere/rerank
     apiBase: https://api.cohere.com/v1
-    apiKey: litellm-secret
+    apiKey: "$${COHERE_API_KEY}"
   info:
     mode: rerank
