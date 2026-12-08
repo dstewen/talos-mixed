@@ -4,7 +4,7 @@ kind: Model
 metadata:
   name: rerank
 spec:
-  source: hf://Qwen/Qwen3-Reranker-0.6B
+  source: hf://BAAI/bge-reranker-v2-m3
   sourceSecretRef:
     name: huggingface
   format: safetensors
@@ -27,7 +27,6 @@ spec:
   extraArgs:
     - --max-model-len
     - "8192"
-    - --enforce-eager
   env:
     - name: HF_HOME
       value: /root/.cache/huggingface
@@ -42,7 +41,7 @@ spec:
         medium: Memory
         sizeLimit: 1Gi
   vllmConfig:
-    dtype: float16
+    dtype: bfloat16
     hfTokenSecretRef:
       name: huggingface
       key: HF_TOKEN
