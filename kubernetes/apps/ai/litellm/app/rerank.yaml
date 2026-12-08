@@ -31,8 +31,8 @@ spec:
   env:
     - name: HF_HOME
       value: /root/.cache/huggingface
-    - name: DISABLE_VLLM_ONE_DNN
-      value: "true"
+    - name: ONE_DNN_MAX_CPU_ISA
+      value: AVX2
   extraVolumes:
     - name: local-cache
       persistentVolumeClaim:
@@ -65,7 +65,7 @@ spec:
   priority: high
   nodeSelector:
     kubernetes.io/hostname: ms2
-  skipModelInit: true
+  skipModelInit: false
   resources:
     cpu: "4000m"
     memory: "24Gi"
