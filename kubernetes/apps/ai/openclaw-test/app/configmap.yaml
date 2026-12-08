@@ -134,7 +134,7 @@ data:
             "tools": {
               "profile": "coding",
               "deny": ["canvas"],
-              "alsoAllow": ["group:sessions", "sessions_send", "sessions_yield", "read", "write"],
+              "alsoAllow": ["group:sessions", "sessions_send", "sessions_yield", "read", "write", "message"],
               "elevated": { "enabled": true }
             },
             "groupChat": {
