@@ -5,7 +5,7 @@ kind: LiteLLMModel
 metadata:
   name: rerank
 spec:
-  modelName: rerank
+  modelName: cohere/rerank-english-v3.0
   proxyRef: litellm
   params:
     model: cohere/rerank
