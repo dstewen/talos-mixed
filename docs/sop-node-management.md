@@ -156,7 +156,7 @@ If Renovate hasn't caught it:
 ```bash
 # Update in topf.yaml (renovate comments guide the version)
 # renovate: datasource=github-releases depName=siderolabs/talos
-talosVersion: v1.14.7  # change this
+talosVersion: v1.14.8  # change this
 
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.38.0  # change this
