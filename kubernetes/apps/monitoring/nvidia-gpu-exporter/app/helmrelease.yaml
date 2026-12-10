@@ -143,6 +143,14 @@ spec:
               - action: replace
                 sourceLabels: ["__meta_kubernetes_pod_node_name"]
                 targetLabel: kubernetes_node
+            metricRelabelings:
+              # Mark these targets for the DGX Spark dashboard
+              - sourceLabels: [kubernetes_node]
+                regex: spark1|spark2
+                action: keep
+              - targetLabel: dgx_spark
+                replacement: "true"
+                action: replace
     persistence:
       # readOnlyRootFilesystem is on; give nvidia-smi a writable scratch dir.
       tmp:

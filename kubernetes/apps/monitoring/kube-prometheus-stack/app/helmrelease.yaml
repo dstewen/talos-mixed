@@ -79,6 +79,15 @@ spec:
                   storage: 30Gi
     prometheus-node-exporter:
       fullnameOverride: node-exporter
+      prometheus:
+        monitor:
+          metricRelabelings:
+            - sourceLabels: [kubernetes_node]
+              regex: spark1|spark2
+              action: keep
+            - targetLabel: dgx_spark
+              replacement: "true"
+              action: replace
     kube-state-metrics:
       fullnameOverride: kube-state-metrics
     grafana:
