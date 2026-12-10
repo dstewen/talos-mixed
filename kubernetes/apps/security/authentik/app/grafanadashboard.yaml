@@ -11,5 +11,5 @@ spec:
       dashboards: grafana
   datasources:
     - datasourceName: prometheus
-      inputName: DS_PROMETHEUS
+      inputName: DS_AK-PROM
   url: https://grafana.com/api/dashboards/14837/revisions/1/download
