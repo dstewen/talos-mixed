@@ -81,6 +81,8 @@ spec:
       fullnameOverride: node-exporter
       prometheus:
         monitor:
+          attachMetadata:
+            node: true
           metricRelabelings:
             - sourceLabels: [kubernetes_node]
               regex: spark1|spark2
