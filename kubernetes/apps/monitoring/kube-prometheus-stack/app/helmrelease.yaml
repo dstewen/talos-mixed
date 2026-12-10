@@ -86,11 +86,10 @@ spec:
             - sourceLabels: ["__meta_kubernetes_pod_node_name"]
               targetLabel: kubernetes_node
           metricRelabelings:
-            # Keep only spark1/spark2 targets and add dgx_spark label
+            # Label spark1/spark2 targets with dgx_spark="true"
             - sourceLabels: [kubernetes_node]
-              regex: spark1|spark2
-              action: keep
-            - targetLabel: dgx_spark
+              regex: spark[12]
+              targetLabel: dgx_spark
               replacement: "true"
               action: replace
     kube-state-metrics:
