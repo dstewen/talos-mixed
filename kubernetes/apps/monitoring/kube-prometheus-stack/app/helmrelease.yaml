@@ -85,7 +85,8 @@ spec:
             # Add kubernetes_node label from pod metadata
             - sourceLabels: ["__meta_kubernetes_pod_node_name"]
               targetLabel: kubernetes_node
-            # Mark DGX Spark nodes for the dashboard
+          metricRelabelings:
+            # Keep only spark1/spark2 targets and add dgx_spark label
             - sourceLabels: [kubernetes_node]
               regex: spark1|spark2
               action: keep
