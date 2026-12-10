@@ -11,12 +11,7 @@ spec:
       dashboards: grafana
   datasources:
     - datasourceName: prometheus
-      inputName: datasource
+      inputName: VAR_DATASOURCE
     - datasourceName: prometheus
       inputName: DS_PROMETHEUS
-  variables:
-    - name: datasource
-      value: prometheus
-    - name: DS_PROMETHEUS
-      value: prometheus
   url: https://grafana.com/api/dashboards/21742/revisions/1/download
