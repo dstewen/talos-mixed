@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/scrapeconfig_v1alpha1.json
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: vllm-inferenceservice
+spec:
+  kubernetesSDConfigs:
+    - role: pod
+      namespaces:
+        names:
+          - ai
+  relabelings:
+    # Only scrape pods exposing port 8000 (vLLM metrics)
+    - sourceLabels: [__meta_kubernetes_pod_container_port_number]
+      regex: '8000'
+      action: keep
+    # Use the pod name as instance label
+    - sourceLabels: [__meta_kubernetes_pod_name]
+      targetLabel: instance
+    # Add a label to distinguish inference pods
+    - targetLabel: job
+      replacement: scrapeConfig/monitoring/vllm-inferenceservice/0

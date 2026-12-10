@@ -12,3 +12,4 @@ resources:
   - ./opnsense.yaml
 #  - ./proxmox-node-exporter-scrape.yaml
   - ./dgx-spark-node-exporter-scrape.yaml
+  - ./vllm-inferenceservice-scrape.yaml
