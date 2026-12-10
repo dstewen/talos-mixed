@@ -10,4 +10,6 @@ spec:
     operation: copy
   ref:
     tag: 0.78.1
+  secretRef:
+    name: toolhive-ghcr
   url: oci://ghcr.io/stacklok/toolhive/toolhive-operator-crds
