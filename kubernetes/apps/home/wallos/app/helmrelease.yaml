@@ -32,7 +32,7 @@ spec:
           wallos:
             image:
               repository: ghcr.io/ellite/wallos
-              tag: 6.0.1@sha256:e02cc3b7c98854aee3545e853c6358fd7184cbd4c0c27fb1834f8e04d1ac52bb
+              tag: 6.1.0@sha256:d96a5b81598214a3aece3bd36a706a7f3ac27aafe424790e304a9fb2c49789f5
             env:
               TZ: Australia/Melbourne
               SERVER_PORT: 80
