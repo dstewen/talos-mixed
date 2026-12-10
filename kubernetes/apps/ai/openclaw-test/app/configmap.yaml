@@ -1949,9 +1949,7 @@ data:
                 "followMemoryEvents": true
               },
               "ingest": {
-                "autoCompile": true,
-                "maxConcurrentJobs": 1,
-                "allowUrlIngest": true
+                "autoCompile": true
               },
               "search": {
                 "backend": "shared",
@@ -1961,7 +1959,6 @@ data:
                 "includeCompiledDigestPrompt": false
               },
               "render": {
-                "preserveHumanBlocks": true,
                 "createBacklinks": true,
                 "createDashboards": true
               }
