@@ -11,4 +11,5 @@ resources:
   - ./minecraft-prometheus-exporter-scrape.yaml
   - ./opnsense.yaml
 #  - ./proxmox-node-exporter-scrape.yaml
-  - ./dgx-spark-node-exporter-scrape.yaml
+  - ./dgx-spark-exporter-scrape.yaml
+  - ./vllm-inferenceservice-scrape.yaml
