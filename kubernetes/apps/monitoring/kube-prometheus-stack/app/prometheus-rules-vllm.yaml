@@ -1,0 +1,65 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: vllm-recording-rules
+  labels:
+    app.kubernetes.io/component: prometheus
+    app.kubernetes.io/instance: monitoring
+    app.kubernetes.io/name: prometheus
+    prometheus: kube-prometheus-stack
+    role: alert-rules
+spec:
+  groups:
+    - name: vllm-recording.rules
+      rules:
+        # ---- Counters (raw → recorded alias) ----
+        - record: vllm:generation_tokens_total
+          expr: vllm_generation_tokens_total
+        - record: vllm:prompt_tokens_total
+          expr: vllm_prompt_tokens_total
+        - record: vllm:prompt_tokens_by_source_total
+          expr: vllm_prompt_tokens_by_source_total{source!=""}
+        - record: vllm:prefix_cache_queries_total
+          expr: vllm_prefix_cache_queries_total
+        - record: vllm:prefix_cache_hits_total
+          expr: vllm_prefix_cache_hits_total
+        - record: vllm:spec_decode_num_accepted_tokens_total
+          expr: vllm_spec_decode_num_accepted_tokens_total
+        - record: vllm:spec_decode_num_draft_tokens_total
+          expr: vllm_spec_decode_num_draft_tokens_total
+        - record: vllm:spec_decode_num_drafts_total
+          expr: vllm_spec_decode_num_drafts_total
+
+        # ---- Histograms (raw bucket → recorded bucket, all le values) ----
+        - record: vllm:time_to_first_token_seconds_bucket
+          expr: vllm_time_to_first_token_seconds_bucket
+        - record: vllm:time_per_output_token_seconds_bucket
+          expr: vllm_time_per_output_token_seconds_bucket
+        - record: vllm:request_generation_tokens_bucket
+          expr: vllm_request_generation_tokens_bucket
+        - record: vllm:request_prompt_tokens_bucket
+          expr: vllm_request_prompt_tokens_bucket
+        - record: vllm:request_queue_time_seconds_bucket
+          expr: vllm_request_queue_time_seconds_bucket
+        - record: vllm:inter_token_latency_seconds_bucket
+          expr: vllm_inter_token_latency_seconds_bucket
+        - record: vllm:iteration_tokens_total_bucket
+          expr: vllm_iteration_tokens_total_bucket
+
+        # ---- Spec decode per-position accepted tokens ----
+        - record: vllm:spec_decode_num_accepted_tokens_per_pos_total
+          expr: vllm_spec_decode_num_accepted_tokens_per_pos_total
+
+        # ---- Gauges (non-histogram) ----
+        - record: vllm:kv_cache_usage_perc
+          expr: vllm_kv_cache_usage_perc
+        - record: vllm:gpu_cache_usage_perc
+          expr: vllm_gpu_cache_usage_perc
+        - record: vllm:num_requests_running
+          expr: vllm_num_requests_running
+        - record: vllm:num_requests_swapped
+          expr: vllm_num_requests_swapped
+        - record: vllm:num_requests_waiting
+          expr: vllm_num_requests_waiting
