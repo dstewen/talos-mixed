@@ -8,6 +8,7 @@ spec:
   instanceSelector:
     matchLabels:
       dashboards: grafana
+  uid: prometheus
   datasource:
     type: prometheus
     name: prometheus
