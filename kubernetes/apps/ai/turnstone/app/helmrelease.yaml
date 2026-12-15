@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/turnstonelabs/turnstone
-              tag: "1.9.4"
+              tag: "1.9.5"
             args: ["turnstone-server", "--port", "8080"]
             env:
               - name: POD_IP
@@ -55,7 +55,7 @@ spec:
           app:
             image:
               repository: ghcr.io/turnstonelabs/turnstone
-              tag: "1.9.4"
+              tag: "1.9.5"
             args: ["turnstone-console", "--port", "8090"]
             env:
               TURNSTONE_CONSOLE_URL:
@@ -77,7 +77,7 @@ spec:
           app:
             image:
               repository: ghcr.io/turnstonelabs/turnstone
-              tag: "1.9.4"
+              tag: "1.9.5"
             args: ["turnstone-server"]
             env:
               # Pods advertise their IP instead of hostname so the console can reach them.
