@@ -43,7 +43,7 @@ spec:
           app:
             image:
               repository: ghcr.io/dstewen/containers/sparkdash-exporter
-              tag: "1.0.0@sha256:b9060fbdf19451d55fda6942e770be4faeae06cc9283100a7810822308f35cf6"
+              tag: "1.0.0@sha256:b65f5a5439fa0728ec35efd0eb7892b6b9b1b83e1e9adcf41873b4e0c289e70f"
             env:
               METRICS_PORT: "9101"
               ESPORT: "2222"
