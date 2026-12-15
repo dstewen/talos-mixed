@@ -31,7 +31,7 @@ metadata:
 spec:
   modelRef: phi4-mini-instruct
   replicas: 1
-  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:ee3fdafbc67010f6e5e46b1d805b03f9ec5494db50bdeb734df0779a3f980897
+  image: ghcr.io/ggml-org/llama.cpp:server-intel@sha256:490e0007ff95ae79e028d1d16ad6573b34bf001ea3704275315685f064ff685c
   resources:
     gpu: 1
     cpu: "2"
