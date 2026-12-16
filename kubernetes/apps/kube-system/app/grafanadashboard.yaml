@@ -27,4 +27,4 @@ spec:
   datasources:
     - datasourceName: prometheus
       inputName: datasource
-  url: https://grafana.com/api/dashboards/25766/revisions/1/download
+  url: https://grafana.com/api/dashboards/25766/revisions/2/download
