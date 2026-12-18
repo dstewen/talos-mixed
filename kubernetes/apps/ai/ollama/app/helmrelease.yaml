@@ -30,7 +30,7 @@ spec:
           app:
             image:
               repository: ollama/ollama
-              tag: 0.40.23
+              tag: 0.40.24
             securityContext:
               privileged: true
             env:
