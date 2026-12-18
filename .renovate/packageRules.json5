@@ -28,5 +28,10 @@
       matchPackageNames: ["ocharted.davidstewen.com/ceph.github.io/ceph-csi-operator/**"],
       sourceUrl: "https://github.com/ceph/ceph-csi-operator",
     },
+    {
+      description: "Tdarr release notes from correct repo",
+      matchPackageNames: ["/haveagitgat/tdarr/", "/haveagitgat/tdarr_node/"],
+      sourceUrl: "https://github.com/HaveAGitGat/Tdarr",
+    },
   ],
 }
