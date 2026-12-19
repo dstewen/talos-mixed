@@ -29,4 +29,4 @@ spec:
   storageClassName: ceph-block
   resources:
     requests:
-      storage: 300Gi
+      storage: 500Gi
