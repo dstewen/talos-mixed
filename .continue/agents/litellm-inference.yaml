@@ -39,3 +39,14 @@ models:
     model: bge-reranker-v2-m3
     roles:
       - rerank
+context:
+  - provider: code
+  - provider: docs
+  - provider: diff
+  - provider: terminal
+  - provider: problems
+  - provider: folder
+  - provider: codebase
+  - provider: url
+  - provider: web
+  - provider: open
