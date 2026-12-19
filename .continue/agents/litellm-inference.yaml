@@ -1,36 +1,52 @@
 # This is an example configuration file
 # To learn more, see the full config.yaml reference: https://docs.continue.dev/reference
 
-name: Example Config
+name: Talos Litellm Inference Agent
 version: 1.0.0
 schema: v1
-
+model_defaults: &model_defaults
+  provider: openai
+  apiKey: ${{ secrets.LITELLM_OPENAI_API_KEY }}
 # Define which models can be used
 # https://docs.continue.dev/customization/models
 models:
-  - name: my gpt-5
-    provider: openai
-    model: gpt-5
-    apiKey: YOUR_OPENAI_API_KEY_HERE
-  - name: qwen2.5-coder 7b
-    provider: ollama
-    model: qwen2.5-coder:7b
+  - name: qwen36-35b-a3b-fp8
+    model: qwen36-35b-a3b-fp8
+    roles:
+      - apply
+      - chat
+      - edit
+    capabilities:
+      - tool_use
+      - image_input
+    defaultCompletionOptions:
+      contextLength: 200000
+      maxTokens: 16384
+  - name: gemma4-26b-a4b-nvfp4
+    model: gemma4-26b-a4b-nvfp4
     roles:
       - apply
       - autocomplete
       - chat
       - edit
-  - name: Claude 4 Sonnet
-    provider: anthropic
-    model: claude-sonnet-4-20250514
-    apiKey: ${{ secrets.ANTHROPIC_API_KEY }}
-    roles:
-      - chat
-      - edit
-      - apply
-    defaultCompletionOptions:
-      contextLength: 200000
-      maxTokens: 64000
     capabilities:
       - tool_use
       - image_input
+    defaultCompletionOptions:
+      contextLength: 262144
+      maxTokens: 16384
+  - name: BAAI/bge-reranker-v2-m3
+    model: bge-reranker-v2-m3
+    roles:
+      - rerank
+context:
+  - provider: code
+  - provider: docs
+  - provider: diff
+  - provider: terminal
+  - provider: problems
+  - provider: folder
+  - provider: codebase
+  - provider: url
+  - provider: web
+  - provider: open
