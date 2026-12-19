@@ -24,14 +24,25 @@
       sourceUrl: "https://github.com/kubernetes-sigs/headlamp",
     },
     {
-      description: "Release notes for ceph-csi-drivers via ocharted",
-      matchPackageNames: ["ocharted.davidstewen.com/ceph.github.io/ceph-csi-operator/**"],
-      sourceUrl: "https://github.com/ceph/ceph-csi-operator",
-    },
-    {
       description: "Tdarr release notes from correct repo",
       matchPackageNames: ["/haveagitgat/tdarr/", "/haveagitgat/tdarr_node/"],
       sourceUrl: "https://github.com/HaveAGitGat/Tdarr",
+    },
+    // Mirrored charts without an org.opencontainers.image.source annotation need explicit sourceUrl for Renovate release notes.
+    {
+      description: "Release notes for ceph-csi-drivers via charts-mirror",
+      matchPackageNames: ["ghcr.io/home-operations/charts-mirror/ceph-csi-drivers"],
+      sourceUrl: "https://github.com/ceph/ceph-csi-operator",
+    },
+    {
+      description: "Release notes for Authentik via charts-mirror",
+      matchPackageNames: ["ghcr.io/goauthentik/server"],
+      sourceUrl: "https://github.com/goauthentik/authentik",
+    },
+    {
+      description: "Release notes for Ollama",
+      matchPackageNames: ["ollama/ollama"],
+      sourceUrl: "https://github.com/ollama/ollama",
     },
   ],
 }
