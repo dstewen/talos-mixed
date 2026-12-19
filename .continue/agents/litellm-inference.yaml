@@ -7,6 +7,7 @@ schema: v1
 model_defaults: &model_defaults
   provider: openai
   apiKey: ${{ secrets.LITELLM_OPENAI_API_KEY }}
+  apiBase: https://litellm.davidstewen.com/
 # Define which models can be used
 # https://docs.continue.dev/customization/models
 models:
