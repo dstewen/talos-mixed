@@ -1,0 +1,41 @@
+# This is an example configuration file
+# To learn more, see the full config.yaml reference: https://docs.continue.dev/reference
+
+name: Talos Litellm Inference Agent
+version: 1.0.0
+schema: v1
+model_defaults: &model_defaults
+  provider: openai
+  apiKey: ${{ secrets.LITELLM_OPENAI_API_KEY }}
+# Define which models can be used
+# https://docs.continue.dev/customization/models
+models:
+  - name: qwen36-35b-a3b-fp8
+    model: qwen36-35b-a3b-fp8
+    roles:
+      - apply
+      - chat
+      - edit
+    capabilities:
+      - tool_use
+      - image_input
+    defaultCompletionOptions:
+      contextLength: 200000
+      maxTokens: 16384
+  - name: gemma4-26b-a4b-nvfp4
+    model: gemma4-26b-a4b-nvfp4
+    roles:
+      - apply
+      - autocomplete
+      - chat
+      - edit
+    capabilities:
+      - tool_use
+      - image_input
+    defaultCompletionOptions:
+      contextLength: 262144
+      maxTokens: 16384
+  - name: BAAI/bge-reranker-v2-m3
+    model: bge-reranker-v2-m3
+    roles:
+      - rerank
