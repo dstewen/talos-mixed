@@ -43,7 +43,10 @@ metadata:
   namespace: renovate
 spec:
   discoveryFilters:
-    - "dstewen/*"
+    - "dstewen/containers"
+    - "dstewen/renovate-config"
+    - "dstewen/talos-home-ops"
+    - "dstewen/talos-mixed"
   provider:
     name: github
     endpoint: https://api.github.com/
