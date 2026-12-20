@@ -29,14 +29,14 @@ data:
   opencode.json: |
     {
       "$schema": "https://opencode.ai/config.json",
-      "model": "litellm-anthropic/auto",
+      "model": "litellm/qwen36-35b-a3b-fp8",
       "permission": "allow",
       "compaction": { "auto": true, "prune": true, "preserve_recent_tokens": 20000, "reserved": 16384 },
       "tool_output": { "max_lines": 800, "max_bytes": 16384 },
       "plugin": [
-        ["@eleboucher/opencode-memini@0.7.32", { "base_url": "http://memini.ai:8080", "namespace": "opencode", "auto_update": false }]
+        ["@eleboucher/opencode-memini@0.7.47", { "base_url": "http://memini.ai:8080", "namespace": "opencode", "auto_update": false }]
       ],
-      "enabled_providers": ["litellm-anthropic", "litellm", "opencode"],
+      "enabled_providers": ["litellm", "opencode"],
       "agent": {
         "vision-local": {
           "description": "Local vision lane - qwen36-35b-a3b-fp8 on dgx (262k, images). Use for screenshots, diagrams, OCR and any image input; coder-local is text-only.",
