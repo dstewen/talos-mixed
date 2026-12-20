@@ -9,7 +9,7 @@ spec:
   components:
     - ../../../../components/volsync
   interval: 1h
-  path: ./kubernetes/apps/ai/opencode
+  path: ./kubernetes/apps/ai/opencode/app
   postBuild:
     substitute:
       APP: *app
