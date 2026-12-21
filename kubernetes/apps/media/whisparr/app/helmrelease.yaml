@@ -35,7 +35,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/whisparr
-              tag: 2.0.0.2151@sha256:94ede7596090dbbdf7d01208b44090725d1a1cc0464df1bdeb455eacd7b2cf78
+              tag: 2.3.0.453@sha256:c280d5863a83427a38737b4102c37c63e2f677cd7249be903de4713ab8959ee1
             env:
               WHISPARR__APP__INSTANCENAME: Whisparr
               WHISPARR__APP__THEME: dark
