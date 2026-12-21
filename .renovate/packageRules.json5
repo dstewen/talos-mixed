@@ -40,6 +40,11 @@
       sourceUrl: "https://github.com/goauthentik/authentik",
     },
     {
+      description: "Release notes for llama.cpp",
+      matchPackageNames: ["ghcr.io/ggml-org/llama.cpp"],
+      sourceUrl: "https://github.com/ggml-org/llama.cpp",
+    },
+    {
       description: "Release notes for Ollama",
       matchPackageNames: ["ollama/ollama"],
       sourceUrl: "https://github.com/ollama/ollama",
