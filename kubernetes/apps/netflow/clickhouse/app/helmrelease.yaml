@@ -28,7 +28,7 @@ spec:
           app:
             image:
               repository: clickhouse/clickhouse-server
-              tag: 26.12.5.12@sha256:f38414876820806efc087ee714ffe957cd4e05ff2e2ab5b509b91829fba0110a
+              tag: 26.12.6.9@sha256:cf152fb33bddc7893d183e8ba46cf9021cd842ff022943eb69c14bc6d9f113bc
             env:
               # Akvorado's orchestrator connects as the stock `default` user
               # with no password, so skip the entrypoint's user provisioning
