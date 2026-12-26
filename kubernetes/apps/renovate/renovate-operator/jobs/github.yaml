@@ -94,7 +94,7 @@ spec:
             "allowInternal": true
           }
         ]
-  image: ghcr.io/renovatebot/renovate:45.54.0
+  image: ghcr.io/renovatebot/renovate:45.54.2
   parallelism: 5
   metadata:
     labels:
