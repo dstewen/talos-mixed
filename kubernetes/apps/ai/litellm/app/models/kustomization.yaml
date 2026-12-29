@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - embed.yaml
   - gemma4-26b-a4b-nvfp4-no-thinking.yaml
+  - gemma4-26b-a4b-nvfp4-litellm.yaml
   - gemma4-26b-a4b-nvfp4.yaml
   - google-ai-gemini-2.5-flash.yaml
   - google-ai-gemini-2.5-flash-tts.yaml
@@ -21,6 +22,10 @@ resources:
   - groq-ai-qwen-qwen3.8-27b.yaml
   - groq-ai-whisper-large-v3.yaml
   - groq-ai-whisper-large-v3-turbo.yaml
+  - spark1-modelpool.yaml
+  - spark2-modelpool.yaml
+  - spark1-modelrouter.yaml
+  - spark2-modelrouter.yaml
   #  - minimax-m2-7-anthropic.yaml
   #  - minimax-m2-7.yaml
   #  - minimax-m3-anthropic.yaml
@@ -29,9 +34,13 @@ resources:
   #  - opencode-go-glm-5-2.yaml
   #  - opencode-go-qwen3-6-plus.yaml
   #  - opencode-go-qwen3-7-max.yaml
-  #  - qwen3-coder-next-fp8.yaml
+  - qwen3-coder-next-fp8.yaml
+  - qwen3-coder-next-fp8-litellm.yaml
+  - qwen4-35b-nvfp4.yaml
+  - qwen4-35b-nvfp4-litellm.yaml
   #  - ollama-rig-qwen3-5-4b-ollama.yaml
   - qwen3.6-35b-a3b-fp8.yaml
+  - qwen36-35b-a3b-fp8-litellm.yaml
   - a-rerank-local.yaml
   - rerank.yaml
   - qwen36-35b-a3b-fp8-no-thinking.yaml
