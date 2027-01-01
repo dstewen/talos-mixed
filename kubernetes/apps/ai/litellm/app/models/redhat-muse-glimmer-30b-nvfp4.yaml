@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/model_v1alpha1.json
 # Red Hat AI Muse Glimmer 30B NVFP4
 # Source: s3://llmkube-models/models/RedHatAI--Muse-Glimmer-30B-NVFP4
 apiVersion: inference.llmkube.dev/v1alpha1
@@ -21,6 +22,7 @@ spec:
         - name: gpu
           resourceClaimTemplateName: llmkube-models-gpu
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
 # InferenceService for Muse Glimmer 30B NVFP4
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService

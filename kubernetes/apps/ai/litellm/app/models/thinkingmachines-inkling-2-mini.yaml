@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/model_v1alpha1.json
 # Thinking Machines Inkling 2 Mini
 # Source: s3://llmkube-models/models/thinkingmachines--Inkling-2-Mini
 apiVersion: inference.llmkube.dev/v1alpha1
@@ -20,6 +21,7 @@ spec:
         - name: gpu
           resourceClaimTemplateName: llmkube-models-gpu
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
 # InferenceService for Inkling 2 Mini
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
