@@ -1,0 +1,7 @@
+# Adds a label to the node to allow the ModelRouter pod to be scheduled here.
+# The Kubernetes scheduler uses this to place the lightweight ModelRouter pod
+# on blade nodes, keeping GPU resources on spark nodes for inference.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  model-router-node: "true"
