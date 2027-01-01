@@ -36,3 +36,13 @@ resources:
   - rerank.yaml
   - qwen36-35b-a3b-fp8-no-thinking.yaml
   - utility.yaml
+  # S3 models from NAS MinIO
+  - meta-muse-glimmer-30b-assistant.yaml
+  - mistral-voxtral-mini-4b-realtime.yaml
+  - nvidia-nemotron-30b-nvfp4.yaml
+  - nvidia-qwen4-35b-nvfp4.yaml
+  - ornith-122b-nvfp4.yaml
+  - ornith-35b-a3b.yaml
+  - qwen-qwen4-35b-fp8.yaml
+  - redhat-muse-glimmer-30b-nvfp4.yaml
+  - thinkingmachines-inkling-2-mini.yaml
