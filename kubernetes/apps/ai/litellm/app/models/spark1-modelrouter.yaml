@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/modelrouter_v1alpha1.json
+# ModelRouter for spark1 — fronted the spark1-primary ModelPool.
+# LiteLLM routes pool-member requests through this service.
+#
+# Service: http://spark1-modelrouter.ai.svc.cluster.local:8080
+#
+# The ModelRouter has poolActivation rules that handle swapping when
+# a non-resident pool member is requested. Bounded by the pool's
+# swapBudget (default: 300s on spark1-primary).
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: ModelRouter
+metadata:
+  name: spark1-modelrouter
+  namespace: ai
+spec:
+  backends:
+    - name: spark1-gemma4-26b
+      tier: local
+      inferenceServiceRef:
+        name: gemma4-26b-a4b-nvfp4
+  rules:
+    - name: spark1-default
+      match: {}
+      route:
+        backends:
+          - name: spark1-gemma4-26b
+            poolActivation: Wait
+      defaultRoute: spark1-gemma4-26b
+  defaultRoute: spark1-gemma4-26b

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/modelpool_v1alpha1.json
+# ModelPool for spark1 — shares one GPU slot between models.
+# Only one member is resident at a time; the pool controller owns replicas.
+# Swap via ModelRouter poolActivation rule.
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: ModelPool
+metadata:
+  name: spark1-primary
+  namespace: ai
+spec:
+  gpu: 1
+  nodeSelector:
+    kubernetes.io/hostname: spark1
+  swapPolicy: sticky
+  default: gemma4-26b-a4b-nvfp4
+  members:
+    - inferenceServiceRef:
+        name: gemma4-26b-a4b-nvfp4

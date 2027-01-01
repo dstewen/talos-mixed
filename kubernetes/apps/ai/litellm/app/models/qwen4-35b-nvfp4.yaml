@@ -41,7 +41,7 @@ spec:
     #    waitForIdle: true
     force: true
     idleTimeoutSeconds: 86400
-  replicas: 1
+  # replicas: managed by ModelPool (not set here)
   priority: high
   nodeSelector:
     kubernetes.io/hostname: spark2

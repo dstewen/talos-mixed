@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+# LiteLLM model that routes to the spark2 ModelRouter (which handles pool swapping).
+# This overrides the auto-registered LiteLLMModel that points to the InService directly.
+#
+# The LiteLLM operator never overwrites a same-named model it does not own,
+# so this entry will appear last in config.yaml and win over the auto-generated one.
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: qwen36-35b-a3b-fp8
+  namespace: ai
+spec:
+  modelName: qwen36-35b-a3b-fp8
+  params:
+    model: openai/qwen36-35b-a3b-fp8
+    apiBase: http://spark2-modelrouter.ai.svc.cluster.local:8080
+    apiKey: sk-llmkube-noauth
+  proxyRef: litellm
+  info:
+    maxInputTokens: 262144
+    supportsFunctionCalling: true

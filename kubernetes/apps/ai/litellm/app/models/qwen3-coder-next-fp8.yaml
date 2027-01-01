@@ -33,22 +33,10 @@ metadata:
     krr/ignore: "true"
 spec:
   modelRef: qwen3-coder-next-fp8
-  modelCache:
-    claimName: llmkube-model-cache
-  runtime: vllm
-  image: eugr/spark-vllm-b12x@sha256:19ab778dd57f019c44caf5df91a671cf688923d1ca9fa8ce92be0c9acb46d215
-  rolloutPolicy:
-    waitForIdle: true
-    idleTimeoutSeconds: 86400
-  replicas: 1
+  # replicas: managed by ModelPool (not set here)
   priority: high
   nodeSelector:
-    nvidia.com/gpu.present: "true"
-  tolerations:
-    - key: "key"
-      operator: "Equal"
-      value: "llm-workload"
-      effect: "NoSchedule"
+    kubernetes.io/hostname: spark2
   contextSize: 131072
   parallelSlots: 2
   batchSize: 4096
@@ -57,6 +45,26 @@ spec:
     cpu: "1000m"
     memory: "16Gi"
     memoryLimit: "112Gi"
+  extraVolumes:
+    - name: local-cache
+      persistentVolumeClaim:
+        claimName: spark2-model-cache
+  extraVolumeMounts:
+    - name: local-cache
+      mountPath: /root/.cache/flashinfer
+      subPath: .cache/flashinfer
+    - name: local-cache
+      mountPath: /root/.cache/huggingface
+      subPath: .cache/huggingface
+    - name: local-cache
+      mountPath: /root/.cache/vllm
+      subPath: .cache/vllm
+    - name: local-cache
+      mountPath: /root/.triton
+      subPath: .triton
+    - name: local-cache
+      mountPath: /root/.nv
+      subPath: .nv
   endpoint:
     port: 8000
     type: ClusterIP
