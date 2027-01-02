@@ -1,0 +1,18 @@
+---
+# Model upload PVC backed by local disk on spark2.
+# Populate by mounting the PVC on the spark2 node or via an NFS share.
+# Apply with: kubectl apply -f model-upload-pvc.yaml
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-upload-pvc
+  namespace: ai
+  labels:
+    app.kubernetes.io/managed-by: flux-system
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 500Gi
+  storageClassName: openebs-hostpath-3tb

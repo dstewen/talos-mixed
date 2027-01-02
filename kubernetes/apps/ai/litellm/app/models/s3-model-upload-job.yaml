@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upload-models-to-s3
+  namespace: ai
+  annotations:
+    # Run once - delete job after completion
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      containers:
+      - name: upload
+        image: minio/mc:2026-01-16
+        command:
+        - /bin/bash
+        - -c
+        - |
+          set -euo pipefail
+
+          echo "=== Configuring S3 endpoint ==="
+          mc alias set nas "$S3_ENDPOINT" \
+            --access-key "$S3_ACCESS_KEY" \
+            --secret-key "$S3_SECRET_KEY" \
+            --api "S3v4"
+
+          echo "=== Ensuring bucket exists ==="
+          mc mb --ignore-existing "nas/${S3_BUCKET}"
+
+          echo "=== Uploading models from $UPLOAD_DIR ==="
+          # Use -r for recursive, --insecure for self-signed certs
+          mc cp -r --quiet --overwrite "$UPLOAD_DIR/" "nas/${S3_BUCKET}/"
+
+          echo "=== Verifying upload ==="
+          mc find "nas/${S3_BUCKET}" --name "*.gguf" --name "*.safetensors" --name "*.bin" --name "config.json" --name "tokenizer*" --name "mmproj*" | sort | uniq | tee /tmp/uploaded-models.txt
+
+          MODEL_COUNT=$(wc -l < /tmp/uploaded-models.txt)
+          echo "=== Upload complete: $MODEL_COUNT model files ==="
+          cat /tmp/uploaded-models.txt
+
+          # Show bucket size
+          echo ""
+          echo "=== Bucket size ==="
+          mc du --json "nas/${S3_BUCKET}/" 2>/dev/null || echo "du not available"
+
+      env:
+      - name: S3_ENDPOINT
+        value: "http://192.168.10.198:9000"
+      - name: S3_BUCKET
+        value: "llm-models"
+      - name: S3_ACCESS_KEY
+        valueFrom:
+          secretKeyRef:
+            name: s3-model-upload
+            key: access-key
+      - name: S3_SECRET_KEY
+        valueFrom:
+          secretKeyRef:
+            name: s3-model-upload
+            key: secret-key
+      - name: UPLOAD_DIR
+        value: "/models"
+      volumeMounts:
+      - name: model-files
+        mountPath: /models
+      resources:
+        requests:
+          cpu: "500m"
+          memory: "1Gi"
+        limits:
+          memory: "4Gi"
+      restartPolicy: Never
+      volumes:
+      - name: model-files
+        persistentVolumeClaim:
+          claimName: model-upload-pvc
